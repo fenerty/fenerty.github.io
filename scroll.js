@@ -122,34 +122,43 @@
   const spread = document.querySelector(".quote-spread");
   if (!spread || !window.IntersectionObserver) return;
 
-  const motion = matchMedia("(prefers-reduced-motion: no-preference) and (forced-colors: none)");
-  const cards = new Map();
-  const ink = window.CSS?.highlights && window.Highlight ? new Highlight() : null;
-  for (const figure of spread.querySelectorAll("figure")) {
-    const text = figure.querySelector("blockquote p").firstChild;
-    const suffix = ink ? document.createRange() : null;
-    if (suffix) {
-      suffix.selectNodeContents(text);
-      ink.add(suffix);
-    }
-    cards.set(figure, { text, suffix });
-  }
-
+  const motion = matchMedia("screen and (prefers-reduced-motion: no-preference) and (forced-colors: none)");
   const writing = new Map();
   let frame = 0;
+
+  function startWriting(figure, start) {
+    const paragraph = figure.querySelector("blockquote p");
+    const text = paragraph.textContent;
+    // The paragraph keeps its layout and accessible text. Only this temporary
+    // copy animates, and its hidden tail preserves the final line breaks.
+    const layer = document.createElement("span");
+    layer.className = "quote-typing";
+    layer.setAttribute("aria-hidden", "true");
+    const prefix = document.createTextNode("");
+    const suffix = document.createElement("span");
+    suffix.textContent = text;
+    layer.append(prefix, suffix);
+    paragraph.before(layer);
+    writing.set(figure, { layer, prefix, suffix, text, start });
+  }
+
+  function stopWriting(figure) {
+    writing.get(figure)?.layer.remove();
+    writing.delete(figure);
+  }
+
   function write(now) {
     frame = 0;
-    for (const [figure, start] of writing) {
-      const { text, suffix } = cards.get(figure);
+    for (const [figure, { prefix, suffix, text, start }] of writing) {
       const elapsed = Math.max(0, now - start - 440);
       const duration = Math.max(520, text.length * 13);
       const count = Math.min(text.length, Math.floor(elapsed / duration * text.length));
-      // Hide only the unwritten suffix. The original text keeps its line breaks
-      // and remains a single, complete quotation for selection and assistive technology.
-      if (suffix && suffix.startOffset !== count) suffix.setStart(text, count);
       if (count === text.length) {
+        stopWriting(figure);
         figure.classList.add("quote-written");
-        writing.delete(figure);
+      } else if (prefix.length !== count) {
+        prefix.data = text.slice(0, count);
+        suffix.textContent = text.slice(count);
       }
     }
     if (writing.size) frame = requestAnimationFrame(write);
@@ -161,14 +170,12 @@
     for (const entry of entries) {
       const figure = entry.target;
       if (entry.isIntersecting && !figure.classList.contains("quote-visible")) {
+        startWriting(figure, start);
         figure.classList.add("quote-visible");
-        writing.set(figure, start);
       } else if (!entry.isIntersecting && entry.rootBounds && entry.boundingClientRect.top >= entry.rootBounds.bottom) {
         // A return to the opening prepares the figures to enter again.
         figure.classList.remove("quote-visible", "quote-written");
-        writing.delete(figure);
-        const { text, suffix } = cards.get(figure);
-        suffix?.setStart(text, 0);
+        stopWriting(figure);
       }
     }
     if (writing.size && !frame) frame = requestAnimationFrame(write);
@@ -176,17 +183,12 @@
 
   function configure() {
     observer.disconnect();
-    writing.clear();
+    for (const figure of writing.keys()) stopWriting(figure);
     cancelAnimationFrame(frame);
     frame = 0;
     spread.classList.toggle("revealing-quotes", motion.matches);
-    if (ink) {
-      if (motion.matches) CSS.highlights.set("unwritten-quote", ink);
-      else CSS.highlights.delete("unwritten-quote");
-    }
-    for (const [figure, { text, suffix }] of cards) {
+    for (const figure of spread.querySelectorAll("figure")) {
       figure.classList.remove("quote-visible", "quote-written");
-      suffix?.setStart(text, 0);
       if (motion.matches) observer.observe(figure);
     }
   }
@@ -201,10 +203,41 @@
   const tagline = hero.querySelector(".tagline");
   const mark = hero.querySelector(".identity-mark");
   const motion = matchMedia("screen and (prefers-reduced-motion: no-preference)");
+  const navigation = performance.getEntriesByType("navigation")[0];
+  const reloading = navigation ? navigation.type === "reload" : performance.navigation?.type === 1;
+  let settlingReload = reloading;
+  if (reloading) {
+    // Refresh starts a new reading of the page. Keep native scroll restoration
+    // for later history traversal, and keep incoming section links intact.
+    const restoration = history.scrollRestoration;
+    const beforePaint = new AbortController();
+    const earlyInput = { passive: true, signal: beforePaint.signal };
+    function releaseScroll() {
+      settlingReload = false;
+      history.scrollRestoration = restoration;
+      beforePaint.abort();
+    }
+    history.scrollRestoration = "manual";
+    if (location.hash) history.replaceState(history.state, "", location.href.split("#")[0]);
+    window.scrollTo({ top: 0, behavior: "instant" });
+    for (const event of ["wheel", "touchmove", "pointerdown", "keydown", "pagehide"]) {
+      window.addEventListener(event, releaseScroll, earlyInput);
+    }
+    window.addEventListener("pageshow", () => {
+      requestAnimationFrame(() => {
+        // Chromium can deliver an already-queued restoration scroll just after pageshow.
+        if (settlingReload) {
+          window.scrollTo({ top: 0, behavior: "instant" });
+          releaseScroll();
+        }
+      });
+    }, { once: true, signal: beforePaint.signal });
+  }
   const fallbackUnderway = mark.getAnimations?.().some(animation =>
     animation.effect.getComputedTiming().progress >= 0.45);
   hero.classList.add("identity-ready");
-  if (!motion.matches || !mark.animate || fallbackUnderway || window.scrollY > 1 ||
+  if (!motion.matches || !mark.animate || navigation?.type === "back_forward" ||
+      (fallbackUnderway && !reloading) || window.scrollY > 1 ||
       (location.hash && location.hash !== "#top")) return;
 
   const name = heading.textContent;
@@ -336,12 +369,18 @@
   }
   handoff.onfinish = finish;
   const options = { signal: interrupts.signal, passive: true };
-  window.addEventListener("scroll", () => { if (window.scrollY > 1) finish(); }, options);
+  window.addEventListener("scroll", () => {
+    if (window.scrollY <= 1) return;
+    if (settlingReload) window.scrollTo({ top: 0, behavior: "instant" });
+    else finish();
+  }, options);
   const viewportWidth = document.documentElement.clientWidth;
   const viewportHeight = document.documentElement.clientHeight;
+  const touchViewport = matchMedia("(pointer: coarse)").matches;
   window.addEventListener("resize", () => {
+    // A phone's address bar can change the viewport height during a refresh.
     if (document.documentElement.clientWidth !== viewportWidth ||
-        document.documentElement.clientHeight !== viewportHeight) finish();
+        (!touchViewport && document.documentElement.clientHeight !== viewportHeight)) finish();
   }, options);
   window.addEventListener("pagehide", finish, options);
   window.addEventListener("beforeprint", finish, options);

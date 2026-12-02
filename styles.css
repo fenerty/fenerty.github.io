@@ -452,6 +452,7 @@ a { color: var(--blue); }
 .quote-spread figure:nth-child(2) img { transform: translateX(-33.333333%); }
 .quote-spread figure:nth-child(3) img { transform: translateX(-66.666667%); }
 .quote-spread blockquote {
+  position: relative;
   margin: 0;
   color: var(--ink);
   font-size: clamp(1.03rem, 1.4vw, 1.24rem);
@@ -459,6 +460,7 @@ a { color: var(--blue); }
   letter-spacing: -0.022em;
   text-wrap: balance;
 }
+.quote-typing { display: none; }
 .quote-spread figcaption {
   margin-top: 0.55rem;
   color: var(--blue);
@@ -1026,7 +1028,15 @@ button:disabled { border-color: var(--control-border); }
     transition: opacity 320ms 440ms ease-out;
   }
   .revealing-quotes .quote-written figcaption { opacity: 1; transition: opacity 300ms ease-out; }
-  ::highlight(unwritten-quote) { color: transparent; }
+  .quote-typing {
+    display: block;
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    user-select: none;
+  }
+  .quote-typing > span { visibility: hidden; }
+  .quote-typing + p { opacity: 0; }
 
   .project-held::after { display: block; height: var(--project-hold); content: ""; }
   .project-held .project-feature { position: sticky; top: var(--project-pin); }
