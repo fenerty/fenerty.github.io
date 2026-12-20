@@ -77,7 +77,7 @@
       const t = (start - positions[index]) / Math.max(1, start - end);
       progress(chapter, "--scan", t / 0.32);
       progress(chapter, "--trace", (t - 0.16) / 0.36);
-      progress(chapter, "--charge-opacity", (t - 0.19) / 0.12);
+      progress(chapter, "--amount-opacity", (t - 0.19) / 0.12);
       progress(chapter, "--drop", (t - 0.22) / 0.4);
       progress(chapter, "--transfer", (t - 0.38) / 0.44);
       progress(chapter, "--fields", (t - 0.6) / 0.34);
@@ -398,7 +398,7 @@
   const work = Array.from(document.querySelectorAll(".impact-card")).slice(1);
   const chapters = [
     document.getElementById("top"), document.getElementById("story"),
-    document.getElementById("forms-to-norms"),
+    document.getElementById("poa-se"),
     document.getElementById("experience"), ...work,
     document.getElementById("skills"), document.getElementById("request"), document.getElementById("page-end"),
   ];
