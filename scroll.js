@@ -8,15 +8,6 @@
   const title = story?.querySelector("h2 span");
   if (!hero || !title) return;
 
-  const projects = Array.from(document.querySelectorAll(".source-amount"), source => {
-    const chapter = source.closest(".project-chapter");
-    return {
-      chapter, source,
-      feature: chapter.querySelector(".project-feature"),
-      evidence: chapter.querySelector(".project-evidence"),
-      amount: chapter.querySelector(".project-record-value strong > span"),
-    };
-  });
   const motion = matchMedia("(prefers-reduced-motion: no-preference)");
   let frame = 0;
   let enabled = false;
@@ -33,30 +24,6 @@
     }
   }
 
-  function layoutProject(project) {
-    const { chapter, feature, evidence, source, amount } = project;
-    const height = root.clientHeight;
-    const room = height - feature.offsetHeight;
-    const held = motion.matches && matchMedia("(min-width: 52rem)").matches && room >= 80;
-    project.hold = held ? Math.min(230, height * 0.28) : 0;
-    project.pin = Math.round(room / 2);
-    chapter.classList.toggle("project-held", held);
-    chapter.classList.toggle("record-in-motion", motion.matches);
-    if (!motion.matches) return;
-    chapter.style.setProperty("--project-hold", project.hold + "px");
-    chapter.style.setProperty("--project-pin", project.pin + "px");
-
-    // Measure the printed source value and the resting line box, never the moving text.
-    const range = document.createRange();
-    range.selectNodeContents(source);
-    const from = range.getBoundingClientRect();
-    const to = amount.parentElement.getBoundingClientRect();
-    chapter.style.setProperty("--source-x", (from.left - to.left) + "px");
-    chapter.style.setProperty("--source-y", (from.top + from.height / 2 - to.top - to.height / 2) + "px");
-    chapter.style.setProperty("--source-scale", (from.width / Math.max(1, amount.offsetWidth)).toFixed(4));
-    project.inset = evidence.offsetTop;
-  }
-
   function draw() {
     frame = 0;
     if (!motion.matches) return;
@@ -65,23 +32,11 @@
     const storyTop = story.getBoundingClientRect().top;
     const start = Math.min(height, sheetTop + window.scrollY);
     const cover = (start - sheetTop) / Math.max(1, start);
-    const positions = projects.map(({ chapter }) => chapter.getBoundingClientRect().top);
 
     progress(opening, "--handoff", cover / 0.82);
     progress(opening, "--control-exit", (cover - 0.1) / 0.43);
     progress(sheet, "--spread", (cover - 0.08) / 0.63);
     progress(story, "--story-align", (0.92 - storyTop / height) / 0.63);
-    projects.forEach(({ chapter, inset, hold, pin }, index) => {
-      const start = height * 0.83 - inset;
-      const end = hold ? pin - hold * 0.7 : height * 0.18 - inset;
-      const t = (start - positions[index]) / Math.max(1, start - end);
-      progress(chapter, "--scan", t / 0.32);
-      progress(chapter, "--trace", (t - 0.16) / 0.36);
-      progress(chapter, "--amount-opacity", (t - 0.19) / 0.12);
-      progress(chapter, "--drop", (t - 0.22) / 0.4);
-      progress(chapter, "--transfer", (t - 0.38) / 0.44);
-      progress(chapter, "--fields", (t - 0.6) / 0.34);
-    });
   }
 
   function requestDraw() {
@@ -89,10 +44,13 @@
   }
 
   function resize() {
-    // Keep the opening in normal flow if enlarged type makes it taller than the screen.
-    enabled = motion.matches && hero.offsetHeight <= root.clientHeight;
+    // Read a tall opening normally until its bottom reaches the viewport.
+    // Only then pin it for the transition into the story.
+    const inset = Math.min(0, root.clientHeight - hero.offsetHeight);
+    hero.style.setProperty("--hero-pin", inset + "px");
+    hero.classList.toggle("is-tall", inset < 0);
+    enabled = motion.matches;
     root.classList.toggle("scroll-scenes", enabled);
-    projects.forEach(layoutProject);
     requestDraw();
   }
 
@@ -113,7 +71,6 @@
     const observer = new ResizeObserver(resize);
     observer.observe(hero);
     observer.observe(title.parentElement);
-    projects.forEach(project => observer.observe(project.feature));
   }
   resize();
 })();
@@ -346,7 +303,7 @@
 
   // Settle the page in reading order while the initials and blue subtitle resolve.
   const arrivals = [
-    [".intro", 0.46], [".hero-actions", 0.56], [".hero-profiles", 0.65], [".hero-scroll", 0.74],
+    [".intro", 0.46], [".hero-project", 0.57], [".hero-actions", 0.68],
   ];
   for (const [selector, start] of arrivals) {
     const tucked = { opacity: 0, transform: "translateY(0.65rem)", visibility: "hidden" };
@@ -392,13 +349,11 @@
 (() => {
   const root = document.documentElement;
   const guide = document.querySelector(".page-guide");
-  const heroArrow = document.querySelector(".hero-scroll");
-  if (!guide || !heroArrow) return;
+  if (!guide) return;
   const next = guide.querySelector(".guide-next");
   const work = Array.from(document.querySelectorAll(".impact-card")).slice(1);
   const chapters = [
     document.getElementById("top"), document.getElementById("story"),
-    document.getElementById("poa-se"),
     document.getElementById("experience"), ...work,
     document.getElementById("skills"), document.getElementById("request"), document.getElementById("page-end"),
   ];
@@ -432,7 +387,7 @@
     const end = arrival(target);
     const barHeight = matchMedia("(max-width: 48rem)").matches ? guide.offsetHeight : 0;
     const readableHeight = root.clientHeight - barHeight;
-    // Keep long text and the mobile case study readable in overlapping screenfuls.
+    // Keep longer sections readable in overlapping screenfuls.
     const more = index > 1 && end - window.scrollY > readableHeight * 0.96;
     return {
       target,
@@ -444,7 +399,7 @@
 
   function update() {
     updateFrame = 0;
-    const visible = window.scrollY > root.clientHeight * 0.55;
+    const visible = chapters[1].getBoundingClientRect().top < root.clientHeight * 0.45;
     guide.classList.toggle("is-visible", visible);
     if (!visible || move) return;
     const step = nextStep();
@@ -466,7 +421,7 @@
   }
 
   function navigate(event) {
-    const link = event.target.closest(".page-guide a, .section-next");
+    const link = event.target.closest(".page-guide a, .section-next, .hero-scroll");
     if (!link || event.defaultPrevented || event.button !== 0 ||
         event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
     const target = document.getElementById(link.hash.slice(1));
@@ -497,7 +452,7 @@
         const destination = step.target.id === "top" ? document.getElementById("main") : step.target;
         destination.tabIndex = -1;
         destination.focus({ preventScroll: true });
-      } else if (link.matches(".section-next") && event.detail === 0) {
+      } else if (link.matches(".section-next, .hero-scroll") && event.detail === 0) {
         next.focus({ preventScroll: true });
       }
     }

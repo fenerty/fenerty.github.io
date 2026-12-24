@@ -5,22 +5,27 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Austin P. Fenerty · APF.fyi</title>
-  <meta name="description" content="I lead teams in healthcare data engineering, with expertise spanning medical and pharmacy claims, enrollment, and clinical data. I spent years modeling the cost of care as an actuarial analyst, so I build around what analysts need and deliver it reliably and cost-effectively.">
+  <meta name="description" content="I lead engineers building pipelines for medical and pharmacy claims, enrollment, and clinical data. I started in healthcare as an actuarial analyst modeling the cost of care.">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="APF.fyi">
   <meta property="og:title" content="APF.fyi · Austin P. Fenerty">
-  <meta property="og:description" content="I lead teams in healthcare data engineering, with expertise spanning medical and pharmacy claims, enrollment, and clinical data. I spent years modeling the cost of care as an actuarial analyst, so I build around what analysts need and deliver it reliably and cost-effectively.">
+  <meta property="og:description" content="I lead engineers building pipelines for medical and pharmacy claims, enrollment, and clinical data. I started in healthcare as an actuarial analyst modeling the cost of care.">
   <meta property="og:url" content="https://apf.fyi/">
   <link rel="canonical" href="https://apf.fyi/">
-  <link rel="stylesheet" href="styles.css?v=21ba114d5428">
+  <script src="theme.js?v=eef334b85593"></script>
+  <link rel="stylesheet" href="styles.css?v=216f8f57b37c">
   <script src="form.js?v=c0ddf45f392f" defer></script>
-  <script src="scroll.js?v=1d48191d7541" defer></script>
+  <script src="scroll.js?v=57f22d522378" defer></script>
 </head>
 <body id="top">
   <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-tools">
+    <a href="#request" aria-label="Contact · Request a résumé or connect on LinkedIn" title="Request a résumé or connect on LinkedIn">Contact</a>
+    <button type="button" class="theme-toggle" aria-label="Toggle dark mode" aria-pressed="false"></button>
+  </header>
 
   <main id="main" tabindex="-1">
-    <div class="opening-scene">
+    <div class="opening-scene" id="poa-se">
       <section class="hero" aria-labelledby="name">
         <div class="identity-mark" aria-hidden="true"><span data-glyph="A">A</span><span data-glyph="P">P</span><span data-glyph="F">F</span><span data-glyph="dot">.</span><span data-glyph="fyi">fyi</span></div>
         <div class="wrap hero-copy">
@@ -30,20 +35,37 @@
             </div>
             <p class="tagline">healthcare data engineering &amp; leadership</p>
           </div>
-          <p class="intro">I lead teams in healthcare data engineering, with expertise spanning medical and pharmacy claims, enrollment, and clinical data. I spent years modeling the cost of care as an actuarial analyst, so I build around what analysts need and deliver it reliably and cost-effectively.</p>
+          <p class="intro">I lead engineers building pipelines for medical and pharmacy claims, enrollment, and clinical data. I started in healthcare as an actuarial analyst modeling the cost of care.</p>
+          <section class="hero-project" aria-labelledby="featured-title">
+            <div class="project-mark"><img src="poa-se.svg" width="74" height="25" alt=""></div>
+            <h2 id="featured-title">Present on Admission: <em>Standard Error</em></h2>
+            <p class="project-intro">A small standard error won’t catch a mistake that was present on admission.</p>
+            <div class="project-details">
+              <div class="project-workspace">
+                <h3><img src="datavibes.svg" width="24" height="24" alt="">datavibes</h3>
+                <p>I built a healthcare data warehouse and an embedded SQL workspace. Databricks inspired the design, and vibe coding inspired the name. Pick a dashboard figure and edit its SQL. DuckDB runs your query on Parquet files in your browser.</p>
+              </div>
+              <div class="investigation">
+                <h3>Which hospital ranks first?</h3>
+                <p>I found a <strong>$1.18 billion</strong> subtotal on two lines of a Maine hospital’s cost report. Counting it once changes which hospital tops a published revenue ranking.</p>
+              </div>
+              <div class="investigation">
+                <h3>What could Medicare save?</h3>
+                <p>I reproduced a study’s <strong>$70.5 million</strong> estimate for joint replacements. With equal weight per stay instead of per hospital, the estimate fell to <strong>$57.2 million</strong>.</p>
+              </div>
+            </div>
+          </section>
           <div class="hero-actions">
-            <a class="hero-cta" href="#request">Request a résumé</a>
-            <a class="hero-cta hero-cta-secondary" href="https://apf.fyi/poa-se/" aria-label="Portfolio project · Present on Admission: Standard Error"><span>Present on Admission: Standard Error</span> <span aria-hidden="true">→</span></a>
-          </div>
-          <div class="hero-profiles">
-        <a class="profile-card" href="https://www.linkedin.com/in/austin-f-46794b208/">
-          <img class="profile-avatar" src="portrait.webp" width="64" height="64" alt="" loading="lazy">
-          <span class="profile-details"><strong>Austin P. Fenerty</strong><span>Connect on LinkedIn</span></span>
-          <img class="linkedin-mark" src="linkedin.png" width="32" height="32" alt="">
-        </a>
+            <a class="hero-cta" href="https://apf.fyi/poa-se/" aria-label="Explore the project · Present on Admission: Standard Error">
+              Explore the project
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 16 16 4M5 4h11v11"/></svg>
+            </a>
+            <a class="hero-scroll" href="#story">
+              Get to know me
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2v16m-7-7 7 7 7-7"/></svg>
+            </a>
           </div>
         </div>
-        <a class="hero-scroll section-next" href="#story" aria-label="Continue to Why I build"></a>
       </section>
     </div>
 
@@ -72,38 +94,8 @@
         <p>I came to healthcare through finance and actuarial science. Working on the cost of care taught me how much is at stake in a spending decision. A budget can grow because the same visit costs more, or because more people are getting a service they need. Understanding which one happened changes what you fund, what you fix, and what you protect.</p>
         <p>That’s why I build systems that let people look behind a number. If patients are paying more for the same care, an analyst should be able to trace that finding back to the claims, check that the records are complete, and see which benefit rules shaped what people owed. When cost is keeping a family from care, that trail gives the people who can help a place to start.</p>
         </div>
-        <a class="section-next" href="#poa-se" aria-label="Continue to Present on Admission: Standard Error"></a>
+        <a class="section-next" href="#experience" aria-label="Continue to What I’ve delivered"></a>
       </section>
-    </div>
-
-    <div class="wrap projects">
-      <div class="project-chapter" id="poa-se">
-        <article class="project-feature">
-          <div class="project-content">
-            <div class="project-heading"><img src="poa-se.svg" width="74" height="25" alt=""><p class="project-status">Portfolio project</p></div>
-            <h2>Present on Admission: Standard Error</h2>
-            <p class="project-tagline">A second opinion on U.S. healthcare data.</p>
-            <p>I built a Python and SQL pipeline that checks 86,216 Medicare hospital cost reports. See how a single worksheet entry can shift the combined patient-service margin for Maine’s 17 short-term hospitals from +1.00% to −19.83%.</p>
-            <a class="project-open project-live" href="https://apf.fyi/poa-se/">Explore the project <span aria-hidden="true">→</span></a>
-          </div>
-          <div class="project-evidence">
-            <div class="source-strip"><span class="source-location">CMS report 800403 · Worksheet G-2</span><div class="source-cells"><span>Line 18</span><span>Line 27.02</span><span class="source-amount" aria-hidden="true">$1.18B</span></div></div><div class="source-trace" aria-hidden="true"></div>
-            <div class="project-record">
-            <p class="project-record-label">Eastern Maine Medical Center · FY 2022</p>
-            <div class="project-record-value"><strong><span>$1.18B</span></strong><span>The same inpatient amount appears on two lines.</span></div>
-            <dl class="project-record-details">
-              <div><dt>CMS net patient revenue</dt><dd>$2.05B</dd></div>
-              <div><dt>Maine net patient revenue</dt><dd>$870M</dd></div>
-            </dl>
-            <p class="project-record-context">Counting the amount once brings net patient revenue within $1 of Maine’s figure. The filed report stays unchanged.</p>
-            <div class="project-sources">
-              <a href="https://apf.fyi/poa-se/site/trace.html">Trace the Maine case →</a>
-            </div>
-            </div>
-          </div>
-        </article>
-      </div>
-      <a class="section-next" href="#experience" aria-label="Continue to What I’ve delivered"></a>
     </div>
 
     <section class="wrap impact" id="experience" aria-labelledby="experience-title">
