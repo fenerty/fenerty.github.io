@@ -56,11 +56,16 @@ header button.theme-toggle svg {
     --error: #ff9988;
   }
   [data-theme="dark"] img[src="poa-se.svg"] { filter: brightness(0) invert(.95); }
-  /* The pencil illustrations have white paper baked into the originals. */
+  /* Sticky positioning isolates the animated drawings. Give both layouts a
+     page-colored backdrop so the white paper screens out, even mid-fade. */
+  [data-theme="dark"] :is(.technical-study, .study-stage) {
+    background-color: var(--paper);
+  }
   [data-theme="dark"] :is(.technical-study, .study-stage) img {
-    filter: invert(1) hue-rotate(180deg) contrast(1.04) brightness(1.18);
+    filter: grayscale(1) invert(1) contrast(1.04) brightness(var(--pencil-gain, 2.5));
     mix-blend-mode: screen;
   }
+  [data-theme="dark"] img[src="economics-study.webp"] { --pencil-gain: 4; }
   [data-theme="dark"] .quote-portrait {
     border-radius: 50%;
     background: var(--muted);
@@ -1095,6 +1100,16 @@ fieldset:disabled input, fieldset:disabled textarea, .form-actions button:disabl
   }
 
   .study-inline .technical-study img { transform: translateY(var(--study-lift, 0px)); }
+
+  /* White strokes add together on a dark page. Clear the previous labels
+     along the same soft edge that reveals the next drawing. */
+  [data-theme="dark"] .study-stage img {
+    --wipe: linear-gradient(to right,
+      transparent var(--erase-edge, -13%), #000 calc(var(--erase-edge, -13%) + 13%),
+      #000 var(--ink-edge, 100%), transparent calc(var(--ink-edge, 100%) + 13%));
+    -webkit-mask-image: var(--wipe);
+    mask-image: var(--wipe);
+  }
 
   .study-pinned {
     --study-row: clamp(21rem, 56vh, 34rem);

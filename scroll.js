@@ -549,8 +549,9 @@
       if (opacity > 0) {
         const shift = outgoing ? -10 * mix : 12 * (1 - mix);
         plate.style.transform = "translateX(" + shift.toFixed(2) + "px)";
-        const edge = outgoing ? 100 : -13 + 113 * mix;
-        plate.style.setProperty("--ink-edge", edge.toFixed(1) + "%");
+        const edge = (-13 + 113 * mix).toFixed(1) + "%";
+        plate.style.setProperty("--ink-edge", outgoing ? "100%" : edge);
+        plate.style.setProperty("--erase-edge", outgoing ? edge : "-13%");
       }
       const filled = clamp((focus - bounds[index].top) / bounds[index].height);
       register.children[index].style.setProperty("--study-fill", filled.toFixed(3));
