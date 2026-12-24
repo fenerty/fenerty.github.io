@@ -54,12 +54,20 @@
     requestDraw();
   }
 
-  // A keyboard user tabbing back from the story must see the focused hero link.
+  // Keep keyboard focus clear of the story sheet and the sticky opening buttons.
   hero.addEventListener("focusin", event => {
-    if (!enabled || !event.target.matches(":focus-visible")) return;
+    if (!event.target.matches(":focus-visible")) return;
     const sheetTop = sheet.getBoundingClientRect().top;
-    if (sheetTop < root.clientHeight * 0.85 || event.target.getBoundingClientRect().bottom > sheetTop) {
+    if (enabled && (sheetTop < root.clientHeight * 0.85 || event.target.getBoundingClientRect().bottom > sheetTop)) {
       window.scrollTo({ top: 0, behavior: "instant" });
+    }
+    if (!event.target.closest(".project-details")) return;
+    const link = event.target.getBoundingClientRect();
+    const buttons = hero.querySelector(".hero-actions").getBoundingClientRect();
+    if (link.bottom + 16 > buttons.top) {
+      const end = hero.offsetHeight - root.clientHeight;
+      const top = Math.min(end, window.scrollY + link.top - root.clientHeight / 3);
+      window.scrollTo({ top: Math.max(0, top), behavior: "instant" });
     }
   });
 

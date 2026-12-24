@@ -5,22 +5,22 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Austin P. Fenerty · APF.fyi</title>
-  <meta name="description" content="I lead engineers building pipelines for medical and pharmacy claims, enrollment, and clinical data. I started in healthcare as an actuarial analyst modeling the cost of care.">
+  <meta name="description" content="I lead engineers who build reliable pipelines for medical and pharmacy claims, enrollment, provider attribution, demographics, and clinical data. I started in healthcare as an actuarial analyst modeling the cost of care. That’s why I ask my team to understand how people will use the data and check that each field means the same thing across sources.">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="APF.fyi">
   <meta property="og:title" content="APF.fyi · Austin P. Fenerty">
-  <meta property="og:description" content="I lead engineers building pipelines for medical and pharmacy claims, enrollment, and clinical data. I started in healthcare as an actuarial analyst modeling the cost of care.">
+  <meta property="og:description" content="I lead engineers who build reliable pipelines for medical and pharmacy claims, enrollment, provider attribution, demographics, and clinical data. I started in healthcare as an actuarial analyst modeling the cost of care. That’s why I ask my team to understand how people will use the data and check that each field means the same thing across sources.">
   <meta property="og:url" content="https://apf.fyi/">
   <link rel="canonical" href="https://apf.fyi/">
   <script src="theme.js?v=eef334b85593"></script>
-  <link rel="stylesheet" href="styles.css?v=f63a8f9b54a5">
-  <script src="form.js?v=c0ddf45f392f" defer></script>
-  <script src="scroll.js?v=071065e5780b" defer></script>
+  <link rel="stylesheet" href="styles.css?v=0559d71ef19e">
+  <script src="form.js?v=d73784167883" defer></script>
+  <script src="scroll.js?v=9bf05e097721" defer></script>
 </head>
 <body id="top">
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="site-tools">
-    <a href="#request" aria-label="Contact · Request a résumé or connect on LinkedIn" title="Request a résumé or connect on LinkedIn">Contact</a>
+    <a href="#request" aria-label="Contact Austin" title="Send a message or connect on LinkedIn">Contact</a>
     <button type="button" class="theme-toggle" aria-label="Toggle dark mode" aria-pressed="false"></button>
   </header>
 
@@ -35,23 +35,29 @@
             </div>
             <p class="tagline">healthcare data engineering &amp; leadership</p>
           </div>
-          <p class="intro">I lead engineers building pipelines for medical and pharmacy claims, enrollment, and clinical data. I started in healthcare as an actuarial analyst modeling the cost of care.</p>
+          <p class="intro">I lead engineers who build reliable pipelines for medical and pharmacy claims, enrollment, provider attribution, demographics, and clinical data. I started in healthcare as an actuarial analyst modeling the cost of care. That’s why I ask my team to understand how people will use the data and check that each field means the same thing across sources.</p>
           <section class="hero-project" aria-labelledby="featured-title">
             <div class="project-mark"><img src="poa-se.svg" width="74" height="25" alt=""></div>
             <h2 id="featured-title">Present on Admission: <em>Standard Error</em></h2>
-            <p class="project-intro">A small standard error won’t catch a mistake that was present on admission.</p>
+            <p class="project-intro">A small standard error in your analysis won’t reveal a hidden flaw in the data that was present on admission.</p>
             <div class="project-details">
               <div class="project-workspace">
-                <h3><img src="datavibes.svg" width="24" height="24" alt="">datavibes</h3>
-                <p>I built a healthcare data warehouse and an embedded SQL workspace. Databricks inspired the design, and vibe coding inspired the name. Pick a dashboard figure and edit its SQL. DuckDB runs your query on Parquet files in your browser.</p>
+                <h3>What’s inside?</h3>
+                <h4><a href="https://apf.fyi/poa-se/site/catalog.html"><img src="datavibes.svg" width="24" height="24" alt="">datavibes<span aria-hidden="true">↗</span></a></h4>
+                <p>I built a healthcare data warehouse with its own SQL workspace. Databricks inspired the design, and vibe coding inspired the name. Try editing the SQL behind a dashboard number. DuckDB runs it on Parquet files in your browser. Trace the table lineage or open the query plan to see which step took the longest.</p>
               </div>
-              <div class="investigation">
-                <h3>Which hospital ranks first?</h3>
-                <p>I found a <strong>$1.18 billion</strong> subtotal on two lines of a Maine hospital’s cost report. Counting it once changes which hospital tops a published revenue ranking.</p>
-              </div>
-              <div class="investigation">
-                <h3>What could Medicare save?</h3>
-                <p>I reproduced a study’s <strong>$70.5 million</strong> estimate for joint replacements. With equal weight per stay instead of per hospital, the estimate fell to <strong>$57.2 million</strong>.</p>
+              <div class="project-findings">
+                <h3>What did I find?</h3>
+                <div class="investigations">
+                  <div class="investigation">
+                    <h4><a href="https://apf.fyi/poa-se/site/paired.html?demo=maine">Maine’s hospital rankings<span aria-hidden="true">↗</span></a></h4>
+                    <p>I found a <strong>$1.18 billion</strong> subtotal on two lines of a hospital’s cost report. Counting it once in my analysis moved the hospital from first to second and brought its net patient revenue within <strong>$1</strong> of Maine’s figure.</p>
+                  </div>
+                  <div class="investigation">
+                    <h4><a href="https://apf.fyi/poa-se/site/paired.html?demo=medicare">Medicare savings estimates<span aria-hidden="true">↗</span></a></h4>
+                    <p>I reproduced a study’s <strong>$70.5 million</strong> estimate of potential Medicare savings on joint replacements. When I gave each stay equal weight instead of each hospital, the estimate fell to <strong>$57.2 million</strong>.</p>
+                  </div>
+                </div>
               </div>
             </div>
           </section>
@@ -81,7 +87,7 @@
           <figure>
             <div class="quote-portrait" aria-hidden="true"><img src="quote-portraits.webp" alt=""></div>
             <blockquote cite="https://www.nih.gov/about-nih/history/tree-hippocrates"><p>“Wherever the art of medicine is loved, there is also a love of humanity.”</p></blockquote>
-            <figcaption>Hippocrates · <cite>Precepts</cite></figcaption>
+            <figcaption>Hippocrates</figcaption>
           </figure>
           <figure>
             <div class="quote-portrait" aria-hidden="true"><img src="quote-portraits.webp" alt=""></div>
@@ -90,9 +96,9 @@
           </figure>
         </div>
         <div class="story-copy">
-        <p>When my father faced advanced cancer, my mother drew on more than 50 years of nursing at a cancer hospital to help him understand his options. My sister brought a radiologist’s perspective, and I worked through the insurance coverage and costs. A cell therapy that was still experimental helped save his life. I’ve been the patient searching for an answer, too. At 18, a celiac diagnosis explained years of fatigue and difficulty concentrating, and a gluten-free diet gave me my energy back. I want families everywhere to have someone in their corner who understands the system and cares for them the way we care for my father.</p>
-        <p>I came to healthcare through finance and actuarial science. Working on the cost of care taught me how much is at stake in a spending decision. A budget can grow because the same visit costs more, or because more people are getting a service they need. Understanding which one happened changes what you fund, what you fix, and what you protect.</p>
-        <p>That’s why I build systems that let people look behind a number. If patients are paying more for the same care, an analyst should be able to trace that finding back to the claims, check that the records are complete, and see which benefit rules shaped what people owed. When cost is keeping a family from care, that trail gives the people who can help a place to start.</p>
+        <p>When my father faced advanced cancer, my mother drew on more than 50 years of nursing at a cancer hospital to guide him through his treatment options. My sister, a radiologist, reviewed his scans and explained what the findings meant for his care. I helped him figure out what insurance would cover and what he’d owe. A cell therapy that was still experimental helped save his life. I’ve been the patient looking for answers, too. At 18, I learned that celiac disease was behind years of fatigue and trouble concentrating. A gluten-free diet gave me my life back. Everyone deserves that kind of care and a clear understanding of their options.</p>
+        <p>I came to healthcare through finance and actuarial science. When spending went up, I wanted to know why. Did the same visit cost more, or did more people get the care they needed? The answer changes what you fund, what you fix, and what you protect.</p>
+        <p>When someone you love needs a procedure, you want to know why it’s necessary, what it involves, and what you’ll owe. It’s hard to feel heard when every call starts with correcting the same mistake in your records. That’s why I build checks into our data pipelines to catch missing or conflicting information early. I want whoever takes that call to have the right information and the time to listen.</p>
         </div>
         <a class="section-next" href="#experience" aria-label="Continue to What I’ve delivered"></a>
       </section>
@@ -104,7 +110,7 @@
         <article class="impact-card" id="work-1" tabindex="-1">
           <div class="impact-details">
             <h3>AI-assisted delivery</h3>
-            <p>I built an AI-assisted workflow to map claims and enrollment feeds, apply healthcare rules, and validate the results. Across several early implementations, I cut delivery time from 1–2 weeks to 1–2 days. The team now uses it as a standard workflow.</p>
+            <p>I built an AI-assisted workflow that helps engineers ingest claims and enrollment feeds, apply healthcare and business rules, and validate the results. When a value looks off, we trace it back to the source data or the transformation that produced it. Across several early implementations, I cut delivery time from 1–2 weeks to 1–2 days. It’s now a standard workflow for my team.</p>
           </div>
             <figure class="impact-visual technical-study">
               <img src="delivery-study.webp" alt="" loading="lazy">
@@ -137,7 +143,7 @@
         <article class="impact-card" id="work-4" tabindex="-1">
           <div class="impact-details">
             <h3>Actuarial analytics and healthcare economics</h3>
-            <p>I built models and benchmarks for benefit costs, reimbursement, provider analytics, and the cost, quality, and use of care. I’ve done the work these pipelines support, so I design data around what analysts need to compare, validate, and explain.</p>
+            <p>I used actuarial models, benchmarks, and machine learning algorithms to analyze benefit costs, reimbursement, and provider performance. I’ve done the work these pipelines support, so I design them around what analysts need to compare, validate, and explain.</p>
           </div>
             <figure class="impact-visual technical-study">
               <img src="economics-study.webp" alt="" loading="lazy">
@@ -162,9 +168,9 @@
         <li><h3>Healthcare data</h3>
           <ul role="list">
             <li>Medical &amp; pharmacy claims</li>
-            <li>Commercial payer data, enrollment &amp; eligibility</li>
-            <li>Epic, Cerner &amp; other EHR data</li>
-            <li>CMS data (MSSP datasets, CCLF files &amp; monthly membership reports)</li>
+            <li>Commercial payer data, including eligibility and member demographics</li>
+            <li>CMS data (MSSP datasets, CCLF files, monthly membership reports, and Medicaid data)</li>
+            <li>Epic, Cerner, and other EHR data</li>
             <li>HL7 &amp; FHIR fundamentals</li>
           </ul>
         </li>
@@ -179,30 +185,34 @@
         </li>
         <li><h3>Data engineering</h3>
           <ul role="list">
-            <li>Production ETL pipelines</li>
-            <li>Data quality &amp; reconciliation</li>
-            <li>Source-to-output lineage</li>
+            <li>Production pipeline orchestration</li>
+            <li>ETL with Spark Declarative Pipelines</li>
+            <li>Tracking history with slowly changing dimensions</li>
+            <li>Schema drift detection &amp; deduplication</li>
+            <li>Pipeline observability &amp; reconciliation</li>
+            <li>Source-to-output lineage with dbt</li>
             <li>Regression testing &amp; release automation</li>
-            <li>Cost &amp; performance tuning</li>
+            <li>Query tuning &amp; compute cost optimization</li>
           </ul>
         </li>
         <li><h3>Platforms &amp; languages</h3>
-          <div><p class="skill-summary">Azure Databricks is my primary platform. I’m comfortable applying the same SQL and data modeling skills in Snowflake or on Google Cloud (GCP).</p>
+          <div><p class="skill-summary">I work primarily in Azure Databricks. The fundamentals of data modeling, orchestration, and query tuning carry over, so I’m comfortable adapting to the stack your team uses, from Databricks on AWS to Snowflake on Google Cloud.</p>
           <ul role="list">
-            <li>Delta Lake &amp; Unity Catalog</li>
-            <li>SQL (T-SQL, Spark SQL via PySpark, Hive on Hadoop, DuckDB &amp; PostgreSQL)</li>
-            <li>Python &amp; other object-oriented languages</li>
-            <li>Git &amp; Azure DevOps</li>
+            <li>Writing and translating SQL across dialects (T-SQL, Spark SQL via PySpark, and PostgreSQL)</li>
+            <li>Python for data pipelines, automation, and machine learning models</li>
+            <li>Delta Lake, Unity Catalog, and Databricks Genie</li>
+            <li>Databricks Jobs, Azure Data Factory, and dbt Cloud Jobs</li>
+            <li>Git, Azure DevOps, and the Databricks CLI</li>
           </ul></div>
         </li>
       </ul>
-      <a class="section-next" href="#request" aria-label="Continue to Request a résumé"></a>
+      <a class="section-next" href="#request" aria-label="Continue to Get in touch"></a>
     </section>
 
     <section class="wrap contact" id="request" aria-labelledby="request-title">
       <div class="contact-copy">
-        <h2 id="request-title">Request a résumé</h2>
-        <p>Tell me a little about the role or what you’d like to discuss.</p>
+        <h2 id="request-title">Get in touch</h2>
+        <p>If you’re building a healthcare data team, working through a tricky data problem, or curious about the project, I’d love to hear from you.</p>
         <a class="profile-card" href="https://www.linkedin.com/in/austin-f-46794b208/">
           <img class="profile-avatar" src="portrait.webp" width="64" height="64" alt="" loading="lazy">
           <span class="profile-details"><strong>Austin P. Fenerty</strong><span>Connect on LinkedIn</span></span>
@@ -212,7 +222,7 @@
       <div class="contact-form">
         <form id="resume-request" action="https://formspree.io/f/xdeglegj" method="post">
           <fieldset class="request-fields">
-            <legend class="visually-hidden">Your request</legend>
+            <legend class="visually-hidden">Send Austin a message</legend>
             <div class="field">
               <label for="request-name">Name</label>
               <input id="request-name" name="name" type="text" autocomplete="name" maxlength="120" required>
@@ -230,8 +240,9 @@
               <input id="request-website" name="_gotcha" type="text" tabindex="-1" autocomplete="off">
             </div>
             <div class="form-actions field-wide">
-              <button id="request-submit" type="submit">Send request</button>
+              <button id="request-submit" type="submit">Send message</button>
               <button id="request-fallback" class="form-fallback" type="submit" hidden>Continue on Formspree</button>
+              
             </div>
           </fieldset>
           <p id="request-status" class="request-status" role="status" aria-live="polite" aria-atomic="true"></p>

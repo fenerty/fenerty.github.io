@@ -22,7 +22,7 @@ if (requestForm && window.fetch && window.FormData) {
     sending = true;
     submit.disabled = true;
     fallback.hidden = true;
-    announce('Sending your request…', 'pending');
+    announce('Sending your message…', 'pending');
     try {
       const response = await fetch(requestForm.action, {
         method: 'POST',
@@ -32,12 +32,12 @@ if (requestForm && window.fetch && window.FormData) {
       });
       if (response.ok && response.headers.get('content-type')?.includes('application/json')) {
         requestForm.reset();
-        announce('Your request was sent. Thanks for reaching out.', 'success');
+        announce('Thanks for reaching out. Your message was sent.', 'success');
       } else if (response.status === 429) {
-        announce('Too many requests right now. Your message is still here. Try again later.', 'error');
+        announce('The form is busy right now. Your message is still here. Please try again later.', 'error');
       } else {
         fallback.hidden = false;
-        announce('The form service couldn’t accept this request. Your message is still here.', 'error');
+        announce('Your message didn’t go through. You can try again or continue on Formspree.', 'error');
       }
     } catch {
       fallback.hidden = false;
