@@ -864,15 +864,19 @@ main {
   }
 }
 @media screen and (prefers-reduced-motion: no-preference) {
-  .chapter-line.waiting, .skill-rules .ink.waiting { opacity: 0; }
-  .chapter-line.tracing .signal, .skill-rules .ink.tracing {
+  .skill-rules .ink.waiting { opacity: 0; }
+  .skill-rules .ink.tracing {
     animation: trace-rule .94s cubic-bezier(.32,.12,.18,1);
   }
+  .chapter-line.waiting { opacity: .2; }
+  .chapter-line.tracing .signal {
+    animation: trace-rule 1.24s cubic-bezier(.34,.12,.47,.96);
+  }
   .chapter-line.tracing :is(.curve-area, .construction, circle) {
-    animation: chart-detail .42s .4s backwards;
+    animation: chart-detail .42s .74s backwards;
   }
   .chapter-line.tracing::before, .chapter-line.tracing::after {
-    animation: chart-detail .7s ease-out;
+    animation: chart-detail .82s ease-out;
   }
   @keyframes trace-rule {
     from { stroke-dasharray: 1; stroke-dashoffset: 1; }
@@ -1220,6 +1224,11 @@ fieldset:disabled input, fieldset:disabled textarea, .form-actions button:disabl
     transition: opacity 320ms 440ms ease-out;
   }
   .revealing-quotes .quote-written figcaption { opacity: 1; transition: opacity 300ms ease-out; }
+  @media (max-width: 49rem), (max-height: 32rem) {
+    .revealing-quotes .quote-visible blockquote { transition: opacity 240ms 220ms ease-out; }
+    .revealing-quotes .quote-written blockquote { transition: none; }
+    .revealing-quotes .quote-written figcaption { transition-duration: 180ms; }
+  }
   .quote-typing {
     display: block;
     position: absolute;
@@ -1234,15 +1243,6 @@ fieldset:disabled input, fieldset:disabled textarea, .form-actions button:disabl
 @media screen and (max-height: 32rem) {
   main { --contact-gap: 3rem; }
   .contact { padding-block: 1rem; }
-}
-
-/* In the scrolling layout the projects keep their natural position. A pen
-   stroke opens the story, then each quote settles into place as one unit. */
-@media screen and (prefers-reduced-motion: no-preference) and (forced-colors: none) {
-  .quote-spread:not(.revealing-quotes) .quote-visible {
-    animation: settle-story .58s ease-out;
-  }
-  @keyframes settle-story { from { opacity: .62; } }
 }
 
 .study-stage { display: none; }

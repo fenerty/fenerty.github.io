@@ -55,7 +55,7 @@
   const writing = new Map();
   let frame = 0;
 
-  function startWriting(figure, start) {
+  function startWriting(figure, start, top) {
     const paragraph = figure.querySelector("blockquote p");
     const text = paragraph.textContent;
     // The paragraph keeps its layout and accessible text. Only this temporary
@@ -68,7 +68,12 @@
     suffix.textContent = text;
     layer.append(prefix, suffix);
     paragraph.before(layer);
-    writing.set(figure, { layer, prefix, suffix, text, start });
+    const delay = compact.matches ? 220 : 440;
+    const duration = compact.matches ? Math.max(400, text.length * 10) : Math.max(520, text.length * 13);
+    // A fast swipe can carry several stacked quotes through the screen.
+    // Complete the text before it passes the reader, without measuring on every frame.
+    const finishAt = compact.matches ? window.scrollY + top - innerHeight * .27 : Infinity;
+    writing.set(figure, { layer, prefix, suffix, text, start: start + delay, duration, finishAt });
   }
 
   function stopWriting(figure) {
@@ -78,11 +83,10 @@
 
   function write(now) {
     frame = 0;
-    for (const [figure, { prefix, suffix, text, start }] of writing) {
-      const elapsed = Math.max(0, now - start - 440);
-      const duration = Math.max(520, text.length * 13);
+    for (const [figure, { prefix, suffix, text, start, duration, finishAt }] of writing) {
+      const elapsed = Math.max(0, now - start);
       const count = Math.min(text.length, Math.floor(elapsed / duration * text.length));
-      if (count === text.length) {
+      if (count === text.length || window.scrollY >= finishAt) {
         stopWriting(figure);
         figure.classList.add("quote-written");
       } else if (prefix.length !== count) {
@@ -99,10 +103,7 @@
     for (const entry of entries) {
       const figure = entry.target;
       if (entry.isIntersecting && !figure.classList.contains("quote-visible")) {
-        // On a phone a swipe can expose all three quotes at once. Let each
-        // portrait, quotation, and credit arrive together, already readable.
-        if (compact.matches) figure.classList.add("quote-written");
-        else startWriting(figure, start);
+        startWriting(figure, start, entry.boundingClientRect.top);
         figure.classList.add("quote-visible");
       } else if (!entry.isIntersecting && entry.rootBounds && entry.boundingClientRect.top >= entry.rootBounds.bottom) {
         // A return to the opening prepares the figures to enter again.
@@ -118,14 +119,13 @@
     for (const figure of writing.keys()) stopWriting(figure);
     cancelAnimationFrame(frame);
     frame = 0;
-    spread.classList.toggle("revealing-quotes", motion.matches && !compact.matches);
+    spread.classList.toggle("revealing-quotes", motion.matches);
     for (const figure of spread.querySelectorAll("figure")) {
       figure.classList.remove("quote-visible", "quote-written");
       if (motion.matches) observer.observe(figure);
     }
   }
   motion.addEventListener("change", configure);
-  compact.addEventListener("change", configure);
   configure();
 })();
 
@@ -613,6 +613,52 @@
   const chapter = document.querySelector("#chapter-line");
   if (!chapter || !window.ResizeObserver || !CSS.supports("selector(:has(*))")) return;
 
+  // One pulse and distribution mark the start of each chapter. The last
+  // sits in the gap before the contact card, outside its colored surface.
+  const pulses = [];
+  for (const section of document.querySelectorAll(".story, .impact, .skills, .contact")) {
+    const line = chapter.content.firstElementChild.cloneNode(true);
+    section.prepend(line);
+    pulses.push(line);
+  }
+
+  if (window.IntersectionObserver) {
+    // A phone can show the first divider below datavibes for a long time.
+    // Wait until it reaches the reading area. Returning from below should
+    // also work when a link lands with the divider just inside the top.
+    function trace(entries) {
+      for (const entry of entries) {
+        if (entry.intersectionRatio >= .8) entry.target.classList.replace("waiting", "tracing");
+      }
+    }
+    let enter;
+    let inset;
+    function watchPulses() {
+      // Use height in pixels. Percentage observer margins are relative
+      // to width, which would move the trigger when a phone rotates.
+      const bottom = Math.min(240, Math.round(innerHeight * .26));
+      if (inset === bottom) return;
+      inset = bottom;
+      enter?.disconnect();
+      enter = new IntersectionObserver(trace, { rootMargin: `0px 0px -${inset}px`, threshold: .8 });
+      for (const line of pulses) enter.observe(line);
+    }
+    // Only a full exit arms another pass. Reversing direction with the
+    // divider still visible leaves the current stroke undisturbed.
+    const exit = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) entry.target.classList.replace("tracing", "waiting");
+      }
+    });
+    for (const line of pulses) {
+      line.classList.add("waiting");
+      exit.observe(line);
+    }
+    watchPulses();
+    window.addEventListener("resize", watchPulses);
+  }
+
+  // The grid is one drawing. Trace its individual rules just once.
   const entrance = window.IntersectionObserver ? new IntersectionObserver(entries => {
     for (const entry of entries) {
       if (!entry.isIntersecting) continue;
@@ -620,20 +666,6 @@
       entrance.unobserve(entry.target);
     }
   }, { rootMargin: "0px 0px -44px" }) : null;
-
-  function reveal(line) {
-    if (!entrance) return;
-    line.classList.add("waiting");
-    entrance.observe(line);
-  }
-
-  // One pulse and distribution mark the start of each chapter. The last
-  // sits in the gap before the contact card, outside its colored surface.
-  for (const section of document.querySelectorAll(".story, .impact, .skills, .contact")) {
-    const line = chapter.content.firstElementChild.cloneNode(true);
-    section.prepend(line);
-    reveal(line);
-  }
 
   const section = document.querySelector(".skills");
   const list = section.querySelector(".skill-list");
@@ -650,7 +682,10 @@
   function rule(d) {
     const line = svg("path", { class: "ink", d, pathLength: 1 });
     drawing.append(line);
-    reveal(line);
+    if (entrance) {
+      line.classList.add("waiting");
+      entrance.observe(line);
+    }
   }
 
   function joint(cx, cy) {
@@ -658,8 +693,7 @@
   }
 
   function draw() {
-    // Measure the grid in layout pixels. A resize during the transition
-    // must not bake the receding panel's scale into the finished rules.
+    // Align the rules with the grid in layout pixels.
     const width = list.offsetWidth;
     const height = list.offsetHeight;
     const rows = new Map();
