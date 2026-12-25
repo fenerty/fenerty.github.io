@@ -4,16 +4,20 @@
   const opening = document.querySelector(".opening-scene");
   const hero = opening?.querySelector(".hero");
   const projects = opening?.querySelectorAll(".project");
-  const sheet = document.querySelector(".story-sheet");
   const story = document.getElementById("story");
   const title = story?.querySelector("h2 span");
   if (!hero || !title) return;
 
-  const desktop = matchMedia("screen and (width > 49rem) and (height > 32rem) and (prefers-reduced-motion: no-preference)");
-  const phone = matchMedia("screen and (max-width: 49rem) and (prefers-reduced-motion: no-preference)");
+  const tracks = Array.from(document.querySelectorAll(".chapter-track"));
+  const panels = tracks.slice(0, -1).map(track => track.querySelector(".chapter-panel"));
+  const studies = Array.from(document.querySelectorAll(".impact-card"));
+  const contact = document.querySelector(".contact");
+  const desktop = matchMedia("(width > 49rem) and (height > 32rem)");
+  const motion = matchMedia("screen and (prefers-reduced-motion: no-preference)");
   let frame = 0;
   let enabled = false;
-  let edge, stage;
+  let compact = false;
+  let edge, stage, chapterView;
 
   function ease(distance) {
     const t = Math.max(0, Math.min(1, distance));
@@ -25,78 +29,118 @@
     if (element.style.getPropertyValue(property) !== next) {
       element.style.setProperty(property, next);
     }
+    return Number(next);
+  }
+
+  function drawChapters() {
+    // The anchored tracks never move independently of the scroll. Read all
+    // three boundaries before applying transforms to the panels inside them.
+    const tops = tracks.slice(1).map(track => track.getBoundingClientRect().top);
+    tops.forEach((top, index) => {
+      const outgoing = tracks[index];
+      const incoming = tracks[index + 1];
+      const push = Math.min(1, Math.max(0, 1 - top / chapterView));
+      outgoing.classList.toggle("receding", push > 0);
+      outgoing.style.setProperty("--push", push.toFixed(4));
+      progress(outgoing, "--exit", push / .76);
+      progress(incoming, "--spread", (push - .07) / .73);
+      progress(incoming, "--story-align", (push - .1) / .72);
+    });
   }
 
   function drawPhone() {
     // Measure from the incoming sheet, never from the transformed opening.
     // The same scroll position must give the same frame in either direction.
-    const distance = stage + edge - sheet.getBoundingClientRect().top;
+    const distance = stage + edge - story.getBoundingClientRect().top;
     const push = Math.min(1, Math.max(0, distance / stage));
     opening.style.setProperty("--push", push.toFixed(4));
     progress(opening, "--handoff", push / 0.72);
     // The link moves up with the opening. Fade it just before the sheet
     // catches up, so there is never half a label or an invisible tap target.
-    progress(opening, "--control-exit", distance / (2 * edge));
-    opening.classList.toggle("link-covered", distance >= 2 * edge);
-    progress(sheet, "--spread", (push - 0.09) / 0.78);
+    const fade = progress(opening, "--control-exit", distance / (1.5 * edge));
+    opening.classList.toggle("link-covered", fade === 1);
+    progress(story, "--spread", (push - 0.09) / 0.78);
     progress(story, "--story-align", (push - 0.16) / 0.76);
   }
 
-  function draw() {
-    frame = 0;
-    if (!desktop.matches) return;
+  function drawDesktop() {
     const height = root.clientHeight;
-    const sheetTop = sheet.getBoundingClientRect().top;
     const storyTop = story.getBoundingClientRect().top;
-    const start = Math.min(height, sheetTop + window.scrollY);
-    const cover = (start - sheetTop) / Math.max(1, start);
+    const start = Math.min(height, storyTop + window.scrollY);
+    const cover = (start - storyTop) / Math.max(1, start);
 
     progress(opening, "--handoff", cover / 0.82);
     progress(opening, "--control-exit", (cover - 0.1) / 0.43);
-    progress(sheet, "--spread", (cover - 0.08) / 0.63);
+    progress(story, "--spread", (cover - 0.08) / 0.63);
     progress(story, "--story-align", (0.92 - storyTop / height) / 0.63);
   }
 
   function requestDraw() {
     // Keep the receding panel in the same scroll update as the rising sheet.
-    if (phone.matches) drawPhone();
-    else if (desktop.matches && !frame) frame = requestAnimationFrame(draw);
+    if (!enabled) return;
+    if (compact) {
+      drawPhone();
+      drawChapters();
+    } else if (!frame) {
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        if (!enabled || compact) return;
+        drawDesktop();
+        drawChapters();
+      });
+    }
   }
 
-  function openingOffset(element) {
+  function layoutOffset(element, parent = hero) {
     // The entrance animation temporarily changes which element is the offset parent.
     let top = 0;
-    for (let node = element; node && node !== hero; node = node.offsetParent) top += node.offsetTop;
+    for (let node = element; node && node !== parent; node = node.offsetParent) top += node.offsetTop;
     return top;
   }
 
   function resize() {
     // Read a tall opening normally until its bottom reaches the viewport.
     // Only then pin it for the transition into the story.
-    enabled = desktop.matches || phone.matches;
+    enabled = motion.matches;
+    compact = enabled && !desktop.matches;
     root.classList.toggle("scroll-scenes", enabled);
-    root.classList.toggle("story-lift", phone.matches);
+    root.classList.toggle("story-lift", compact);
     if (!enabled) return;
-    if (phone.matches) {
+    chapterView = parseFloat(getComputedStyle(panels[0]).minHeight);
+    const heights = panels.map(panel => panel.offsetHeight);
+    const space = Math.max(0, contact.offsetTop - parseFloat(getComputedStyle(contact).marginTop));
+    contact.style.setProperty("--contact-space", space + "px");
+    panels.forEach((panel, i) => panel.style.setProperty("--panel-height", heights[i] + "px"));
+    // Native fragments and the guide share one stop for each sketch. Never
+    // scroll the last one past the point where the skills panel takes over.
+    for (const card of studies) {
+      const panel = card.closest(".chapter-panel");
+      const top = layoutOffset(card, panel);
+      const center = card.closest(".study-pinned") ? (root.clientHeight - card.offsetHeight) / 2 : 0;
+      const inset = Math.max(12, center, top + chapterView - panel.offsetHeight);
+      card.style.setProperty("--study-inset", inset + "px");
+    }
+    if (compact) {
       // A tall project scrolls normally until its last link fits. On a taller
       // screen, let the preceding project clear the top before holding here.
-      const lastTop = openingOffset(projects[projects.length - 1]);
+      const lastTop = layoutOffset(projects[projects.length - 1]);
       const height = hero.offsetHeight;
       hero.style.setProperty("--hero-pin",
         `min(1rem - ${lastTop}px, min(100svh, 180vw) - 3rem - ${height}px)`);
       stage = Math.max(1, height + parseFloat(getComputedStyle(hero).top));
-      const rest = Math.min(88, Math.max(48, root.clientWidth * 0.16));
+      const rest = Math.min(128, Math.max(76, root.clientWidth * 0.25));
       edge = Math.min(40, Math.max(26, root.clientWidth * 0.075));
       opening.style.setProperty("--stage", stage + "px");
       opening.style.setProperty("--lead", rest + edge + "px");
-      drawPhone();
+      requestDraw();
       return;
     }
+    opening.style.removeProperty("--lead");
     const inset = Math.min(0, root.clientHeight - hero.offsetHeight);
     hero.style.setProperty("--hero-pin", inset + "px");
     // A project jump should stop before the sheet starts covering the opening.
     for (const project of projects) {
-      project.style.setProperty("--project-inset", Math.max(0, openingOffset(project) + inset) + "px");
+      project.style.setProperty("--project-inset", Math.max(0, layoutOffset(project) + inset) + "px");
     }
     requestDraw();
   }
@@ -106,22 +150,45 @@
     if (!enabled || !event.target.matches(":focus-visible")) return;
     const link = event.target.getBoundingClientRect();
     const height = root.clientHeight;
-    if (link.top < 8 || link.bottom > height - 8 || sheet.getBoundingClientRect().top < (phone.matches ? stage + edge : height)) {
-      const centered = openingOffset(event.target) - (height - link.height) / 2;
-      const top = Math.max(0, Math.min(hero.offsetHeight - (phone.matches ? stage : height), centered));
+    if (link.top < 8 || link.bottom > height - 8 || story.getBoundingClientRect().top < (compact ? stage + edge : height)) {
+      const centered = layoutOffset(event.target) - (height - link.height) / 2;
+      const top = Math.max(0, Math.min(hero.offsetHeight - (compact ? stage : height), centered));
       window.scrollTo({ top, behavior: "instant" });
     }
+  });
+
+  // Tab can reveal a normally collapsed chapter link. Keep its entire
+  // focus ring above the incoming panel, including on a backward Tab.
+  document.addEventListener("focusin", event => {
+    const field = event.target;
+    if (field.matches("#request :is(input, textarea, button):focus-visible")) {
+      requestAnimationFrame(() => {
+        const box = field.getBoundingClientRect();
+        if (document.activeElement === field && (box.top < 12 || box.bottom > innerHeight - 12)) {
+          field.scrollIntoView({ block: "center", behavior: "instant" });
+        }
+      });
+      return;
+    }
+    if (!enabled || !event.target.matches(".section-next:focus-visible")) return;
+    const panel = event.target.closest(".chapter-panel");
+    const end = panel.offsetHeight - chapterView;
+    const center = layoutOffset(event.target, panel) - chapterView / 2;
+    const top = panel.parentElement.getBoundingClientRect().top + window.scrollY;
+    window.scrollTo({ top: top + Math.max(0, Math.min(end, center)), behavior: "instant" });
   });
 
   window.addEventListener("scroll", requestDraw, { passive: true });
   window.addEventListener("resize", resize);
   window.addEventListener("pageshow", resize);
   desktop.addEventListener("change", resize);
-  phone.addEventListener("change", resize);
+  motion.addEventListener("change", resize);
   if (window.ResizeObserver) {
     const observer = new ResizeObserver(resize);
     observer.observe(hero);
     observer.observe(title.parentElement);
+    observer.observe(contact);
+    panels.forEach(panel => observer.observe(panel));
   }
   resize();
 })();
@@ -435,21 +502,26 @@
 
   function arrival(chapter) {
     if (chapter.id === "top") return 0;
-    const box = chapter.getBoundingClientRect();
     const height = root.clientHeight;
-    // Let the story sheet finish covering the opening before paging through it.
-    if (chapter.id === "story") return window.scrollY + box.top;
+    let top = window.scrollY + chapter.getBoundingClientRect().top;
     let inset = Math.min(32, height * 0.04);
-    if (chapter.matches(".impact, .skills")) {
-      // Leave room for the line drawn above the heading, even in landscape.
-      inset = 32;
-    } else if (chapter.matches(".study-pinned .impact-card")) {
-      inset = Math.max(12, (height - box.height) / 2);
+    if (chapter.matches(".chapter-track")) {
+      inset = !root.classList.contains("scroll-scenes") && chapter.matches("#experience, #skills") ? 32 : 0;
     } else if (chapter.matches(".impact-card")) {
-      // Stay inside the gap below the previous drawing's caption.
-      inset = 12;
+      // A receding study is still visible behind the next chapter. Its
+      // original reading position must stay behind the current scroll.
+      if (root.classList.contains("scroll-scenes")) {
+        const track = chapter.closest(".chapter-track");
+        top = window.scrollY + track.getBoundingClientRect().top;
+        for (let node = chapter; node && !node.matches(".chapter-panel"); node = node.offsetParent) {
+          top += node.offsetTop;
+        }
+        inset = parseFloat(getComputedStyle(chapter).scrollMarginTop);
+      } else {
+        inset = 12;
+      }
     }
-    return Math.max(0, Math.min(root.scrollHeight - height, window.scrollY + box.top - inset));
+    return Math.max(0, Math.min(root.scrollHeight - height, top - inset));
   }
 
   function nextStep() {
@@ -460,12 +532,18 @@
     const barHeight = matchMedia("(max-width: 48rem)").matches ? guide.offsetHeight : 0;
     const readableHeight = root.clientHeight - barHeight;
     // No final tap just to reveal empty space below a fully visible form.
-    if (target.id === "page-end" && chapters[index - 1].getBoundingClientRect().bottom <= readableHeight) return null;
+    if (target.id === "page-end" && document.querySelector(".contact").getBoundingClientRect().bottom <= readableHeight) return null;
     // Keep longer sections readable in overlapping screenfuls.
-    const more = index > 1 && end - window.scrollY > readableHeight * 0.96;
+    const transition = root.classList.contains("scroll-scenes") && target.matches(".chapter-track");
+    const view = transition ? parseFloat(getComputedStyle(chapters[1].firstElementChild).minHeight) : readableHeight;
+    const remaining = end - window.scrollY - view;
+    const more = index > 1 && (transition ? remaining > 24 : end - window.scrollY > readableHeight * 0.96);
+    // Divide the remaining reading distance evenly so the final tap can
+    // advance a whole chapter without a tiny extra step beforehand.
+    const page = transition && more ? remaining / Math.ceil(remaining / (view * 0.84)) : readableHeight * 0.79;
     return {
       target,
-      top: more ? window.scrollY + readableHeight * 0.79 : end,
+      top: more ? window.scrollY + page : end,
       paged: more,
       label: more ? "Continue reading " + label(chapters[index - 1]) : "Continue to " + label(target),
     };
@@ -523,7 +601,7 @@
       if (step.target.id === "page-end" && !step.paged) {
         guide.querySelector(".guide-top").focus({ preventScroll: true });
       } else if (step.target.id === "top" || (step.target.id === "request" && next.hidden)) {
-        const destination = step.target.id === "top" ? document.getElementById("main") : step.target;
+        const destination = step.target.id === "top" ? document.getElementById("main") : document.getElementById("request-title");
         destination.tabIndex = -1;
         destination.focus({ preventScroll: true });
       } else if (link.matches(".section-next, .hero-scroll") && event.detail === 0) {
@@ -537,11 +615,11 @@
       return;
     }
     const screens = Math.abs(distance) / root.clientHeight;
-    // Give the opening-to-story transition more time than a regular page step.
+    // Let a new chapter rise more slowly than a step within the same chapter.
     // A manual swipe stays entirely native and immediately cancels this motion.
     let duration = Math.min(1450, 650 + 400 * screens);
     if (touch.matches) {
-      duration = step.target.id === "story"
+      duration = !step.paged && step.target.matches(".chapter-track")
         ? Math.min(1000, 550 + 370 * screens)
         : Math.min(860, 380 + 260 * screens);
     }
@@ -733,27 +811,28 @@
   }
 
   function draw() {
-    const bounds = list.getBoundingClientRect();
-    // Follow the actual grid tracks as columns collapse and text wraps.
+    // Measure the grid in layout pixels. A resize during the transition
+    // must not bake the receding panel's scale into the finished rules.
+    const width = list.offsetWidth;
+    const height = list.offsetHeight;
     const rows = new Map();
     for (const cell of cells) {
-      const box = cell.getBoundingClientRect();
-      const y = Math.round(box.top - bounds.top) + .5;
+      const y = cell.offsetTop - list.offsetTop + .5;
       if (!rows.has(y)) rows.set(y, []);
-      rows.get(y).push(Math.round(box.left - bounds.left) + .5);
+      rows.get(y).push(cell.offsetLeft - list.offsetLeft + .5);
     }
     const levels = Array.from(rows.keys());
     for (const line of drawing.children) entrance?.unobserve(line);
     drawing.replaceChildren();
     drawing.style.top = list.offsetTop + "px";
-    drawing.style.height = bounds.height + "px";
+    drawing.style.height = height + "px";
     for (const y of levels.slice(1)) {
-      rule(`M0 ${y} H${bounds.width}`);
-      if (rows.get(levels[0]).length === 1) joint(bounds.width / 2, y);
+      rule(`M0 ${y} H${width}`);
+      if (rows.get(levels[0]).length === 1) joint(width / 2, y);
     }
     // The last category spans columns. Stop each upright at its final junction.
     for (const x of rows.get(levels[0]).slice(1)) {
-      const stop = levels.find(y => !rows.get(y).includes(x)) ?? bounds.height;
+      const stop = levels.find(y => !rows.get(y).includes(x)) ?? height;
       rule(`M${x} 0 V${stop}`);
       for (const y of levels.slice(1)) if (y <= stop) joint(x, y);
     }
