@@ -12,6 +12,7 @@
   // Stacked projects scroll independently. Pinning the entire opening here
   // would leave the previous project's button above the datavibes shortcut.
   const motion = matchMedia("screen and (width > 49rem) and (height > 32rem) and (prefers-reduced-motion: no-preference)");
+  const phone = matchMedia("screen and (max-width: 49rem) and (prefers-reduced-motion: no-preference)");
   let frame = 0;
   let enabled = false;
 
@@ -29,9 +30,15 @@
 
   function draw() {
     frame = 0;
-    if (!motion.matches) return;
+    if (!enabled && !phone.matches) return;
     const height = document.documentElement.clientHeight;
     const sheetTop = sheet.getBoundingClientRect().top;
+    if (phone.matches) {
+      // Only the corners and shadow follow the scroll. The button and the
+      // section itself keep their native layout, even if the toolbar moves.
+      progress(sheet, "--spread", (0.84 - sheetTop / height) / 0.55);
+      return;
+    }
     const storyTop = story.getBoundingClientRect().top;
     const start = Math.min(height, sheetTop + window.scrollY);
     const cover = (start - sheetTop) / Math.max(1, start);
@@ -43,7 +50,7 @@
   }
 
   function requestDraw() {
-    if (motion.matches && !frame) frame = requestAnimationFrame(draw);
+    if ((enabled || phone.matches) && !frame) frame = requestAnimationFrame(draw);
   }
 
   function openingOffset(element) {
@@ -58,6 +65,8 @@
     // Only then pin it for the transition into the story.
     enabled = motion.matches;
     root.classList.toggle("scroll-scenes", enabled);
+    root.classList.toggle("story-lift", phone.matches);
+    requestDraw();
     if (!enabled) return;
     const inset = Math.min(0, root.clientHeight - hero.offsetHeight);
     hero.style.setProperty("--hero-pin", inset + "px");
@@ -65,7 +74,6 @@
     for (const project of projects) {
       project.style.setProperty("--project-inset", Math.max(0, openingOffset(project) + inset) + "px");
     }
-    requestDraw();
   }
 
   // Returning from the story should reveal the focused project, even on a tall opening.
@@ -84,6 +92,7 @@
   window.addEventListener("resize", resize);
   window.addEventListener("pageshow", resize);
   motion.addEventListener("change", resize);
+  phone.addEventListener("change", resize);
   if (window.ResizeObserver) {
     const observer = new ResizeObserver(resize);
     observer.observe(hero);

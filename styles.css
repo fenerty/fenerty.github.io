@@ -1247,6 +1247,39 @@ fieldset:disabled input, fieldset:disabled textarea, .form-actions button:disabl
     transform: translateY(calc(1.8rem * (1 - var(--story-align, 0))));
   }
 
+  /* The link rests for exactly the length of this small trailing space.
+     Its parent ends before the story begins, so the two never overlap. */
+  .story-lift .hero-copy::after {
+    content: "";
+    display: block;
+    height: clamp(2.75rem, 14vw, 4rem);
+  }
+  .story-lift .hero-actions {
+    position: sticky;
+    top: min(82svh, 148vw);
+  }
+  .story-lift .opening-scene {
+    background: linear-gradient(transparent calc(100% - 10rem), var(--canvas));
+  }
+  .story-lift .story-sheet {
+    position: relative;
+    isolation: isolate;
+    background: linear-gradient(var(--canvas), var(--paper) 16rem);
+  }
+  .story-lift .story-sheet::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0 0 auto;
+    height: 16rem;
+    background: var(--paper);
+    margin-inline: calc(.75rem * (1 - var(--spread, 0)));
+    border-radius: calc(1.7rem * (1 - var(--spread, 0))) calc(1.7rem * (1 - var(--spread, 0))) 0 0;
+    box-shadow: 0 -1px 0 rgb(25 46 76 / .08), 0 -.6rem 1.3rem rgb(21 42 69 / .045);
+    /* Keep the shadow on the leading edge, clear of the portraits. */
+    clip-path: inset(-3rem -3rem 0);
+  }
+
   .revealing-quotes .quote-portrait,
   .revealing-quotes blockquote,
   .revealing-quotes figcaption { opacity: 0; }
