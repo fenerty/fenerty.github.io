@@ -9,12 +9,11 @@
   const title = story?.querySelector("h2 span");
   if (!hero || !title) return;
 
-  // Stacked projects scroll independently. Pinning the entire opening here
-  // would leave the previous project's button above the datavibes shortcut.
-  const motion = matchMedia("screen and (width > 49rem) and (height > 32rem) and (prefers-reduced-motion: no-preference)");
+  const desktop = matchMedia("screen and (width > 49rem) and (height > 32rem) and (prefers-reduced-motion: no-preference)");
   const phone = matchMedia("screen and (max-width: 49rem) and (prefers-reduced-motion: no-preference)");
   let frame = 0;
   let enabled = false;
+  let edge, stage;
 
   function ease(distance) {
     const t = Math.max(0, Math.min(1, distance));
@@ -28,17 +27,26 @@
     }
   }
 
+  function drawPhone() {
+    // Measure from the incoming sheet, never from the transformed opening.
+    // The same scroll position must give the same frame in either direction.
+    const distance = stage + edge - sheet.getBoundingClientRect().top;
+    const push = Math.min(1, Math.max(0, distance / stage));
+    opening.style.setProperty("--push", push.toFixed(4));
+    progress(opening, "--handoff", push / 0.72);
+    // The link moves up with the opening. Fade it just before the sheet
+    // catches up, so there is never half a label or an invisible tap target.
+    progress(opening, "--control-exit", distance / (2 * edge));
+    opening.classList.toggle("link-covered", distance >= 2 * edge);
+    progress(sheet, "--spread", (push - 0.09) / 0.78);
+    progress(story, "--story-align", (push - 0.16) / 0.76);
+  }
+
   function draw() {
     frame = 0;
-    if (!enabled && !phone.matches) return;
-    const height = document.documentElement.clientHeight;
+    if (!desktop.matches) return;
+    const height = root.clientHeight;
     const sheetTop = sheet.getBoundingClientRect().top;
-    if (phone.matches) {
-      // Only the corners and shadow follow the scroll. The button and the
-      // section itself keep their native layout, even if the toolbar moves.
-      progress(sheet, "--spread", (0.84 - sheetTop / height) / 0.55);
-      return;
-    }
     const storyTop = story.getBoundingClientRect().top;
     const start = Math.min(height, sheetTop + window.scrollY);
     const cover = (start - sheetTop) / Math.max(1, start);
@@ -50,7 +58,9 @@
   }
 
   function requestDraw() {
-    if ((enabled || phone.matches) && !frame) frame = requestAnimationFrame(draw);
+    // Keep the receding panel in the same scroll update as the rising sheet.
+    if (phone.matches) drawPhone();
+    else if (desktop.matches && !frame) frame = requestAnimationFrame(draw);
   }
 
   function openingOffset(element) {
@@ -63,17 +73,32 @@
   function resize() {
     // Read a tall opening normally until its bottom reaches the viewport.
     // Only then pin it for the transition into the story.
-    enabled = motion.matches;
+    enabled = desktop.matches || phone.matches;
     root.classList.toggle("scroll-scenes", enabled);
     root.classList.toggle("story-lift", phone.matches);
-    requestDraw();
     if (!enabled) return;
+    if (phone.matches) {
+      // A tall project scrolls normally until its last link fits. On a taller
+      // screen, let the preceding project clear the top before holding here.
+      const lastTop = openingOffset(projects[projects.length - 1]);
+      const height = hero.offsetHeight;
+      hero.style.setProperty("--hero-pin",
+        `min(1rem - ${lastTop}px, min(100svh, 180vw) - 3rem - ${height}px)`);
+      stage = Math.max(1, height + parseFloat(getComputedStyle(hero).top));
+      const rest = Math.min(88, Math.max(48, root.clientWidth * 0.16));
+      edge = Math.min(40, Math.max(26, root.clientWidth * 0.075));
+      opening.style.setProperty("--stage", stage + "px");
+      opening.style.setProperty("--lead", rest + edge + "px");
+      drawPhone();
+      return;
+    }
     const inset = Math.min(0, root.clientHeight - hero.offsetHeight);
     hero.style.setProperty("--hero-pin", inset + "px");
     // A project jump should stop before the sheet starts covering the opening.
     for (const project of projects) {
       project.style.setProperty("--project-inset", Math.max(0, openingOffset(project) + inset) + "px");
     }
+    requestDraw();
   }
 
   // Returning from the story should reveal the focused project, even on a tall opening.
@@ -81,9 +106,9 @@
     if (!enabled || !event.target.matches(":focus-visible")) return;
     const link = event.target.getBoundingClientRect();
     const height = root.clientHeight;
-    if (link.top < 8 || link.bottom > height - 8 || sheet.getBoundingClientRect().top < height) {
+    if (link.top < 8 || link.bottom > height - 8 || sheet.getBoundingClientRect().top < (phone.matches ? stage + edge : height)) {
       const centered = openingOffset(event.target) - (height - link.height) / 2;
-      const top = Math.max(0, Math.min(hero.offsetHeight - height, centered));
+      const top = Math.max(0, Math.min(hero.offsetHeight - (phone.matches ? stage : height), centered));
       window.scrollTo({ top, behavior: "instant" });
     }
   });
@@ -91,7 +116,7 @@
   window.addEventListener("scroll", requestDraw, { passive: true });
   window.addEventListener("resize", resize);
   window.addEventListener("pageshow", resize);
-  motion.addEventListener("change", resize);
+  desktop.addEventListener("change", resize);
   phone.addEventListener("change", resize);
   if (window.ResizeObserver) {
     const observer = new ResizeObserver(resize);

@@ -1247,37 +1247,43 @@ fieldset:disabled input, fieldset:disabled textarea, .form-actions button:disabl
     transform: translateY(calc(1.8rem * (1 - var(--story-align, 0))));
   }
 
-  /* The link rests for exactly the length of this small trailing space.
-     Its parent ends before the story begins, so the two never overlap. */
-  .story-lift .hero-copy::after {
-    content: "";
-    display: block;
-    height: clamp(2.75rem, 14vw, 4rem);
+  /* On phones, let the whole final screen come to rest, then push it
+     up and back behind the story. The paper and the text move together. */
+  .story-lift { --opening-runway: min(100svh, 180vw); }
+  .story-lift .opening-scene::after {
+    height: calc(var(--opening-runway) + var(--lead));
   }
-  .story-lift .hero-actions {
-    position: sticky;
-    top: min(82svh, 148vw);
+  .story-lift .opening-scene::before { opacity: 1; }
+  .story-lift .hero {
+    transform-origin: center calc(100% - var(--stage) / 2);
+    transform: translateY(calc(-0.40 * var(--stage) * var(--push, 0)))
+               scale(calc(1 - 0.12 * var(--handoff, 0)));
+    opacity: calc(1 - 0.48 * var(--handoff, 0));
   }
-  .story-lift .opening-scene {
-    background: linear-gradient(transparent calc(100% - 10rem), var(--canvas));
-  }
-  .story-lift .story-sheet {
-    position: relative;
-    isolation: isolate;
-    background: linear-gradient(var(--canvas), var(--paper) 16rem);
-  }
-  .story-lift .story-sheet::before {
+  .story-lift .hero::before {
     content: "";
     position: absolute;
     z-index: -1;
-    inset: 0 0 auto;
-    height: 16rem;
+    inset: 0 0 calc(1.25rem - var(--lead));
+    border-radius: 0 0 1.75rem 1.75rem;
     background: var(--paper);
-    margin-inline: calc(.75rem * (1 - var(--spread, 0)));
-    border-radius: calc(1.7rem * (1 - var(--spread, 0))) calc(1.7rem * (1 - var(--spread, 0))) 0 0;
-    box-shadow: 0 -1px 0 rgb(25 46 76 / .08), 0 -.6rem 1.3rem rgb(21 42 69 / .045);
-    /* Keep the shadow on the leading edge, clear of the portraits. */
-    clip-path: inset(-3rem -3rem 0);
+  }
+  .story-lift .hero-copy, .story-lift .hero-copy h1 { transform: none; }
+  .story-lift .project { scroll-margin-top: 1rem; }
+  .story-lift .link-covered .hero-actions { pointer-events: none; }
+  .story-lift .story-sheet::before {
+    inset-inline: calc(min(5vw, 1.5rem) * (1 - var(--spread, 0)));
+    box-shadow: 0 -1px 0 var(--track);
+  }
+  /* Shade just the leading edge instead of blurring the whole moving sheet. */
+  .story-lift .story-sheet::after {
+    content: "";
+    position: absolute;
+    z-index: -2;
+    inset: -2.5rem 0 auto;
+    height: 6rem;
+    pointer-events: none;
+    background: radial-gradient(ellipse 50% 50%, rgb(21 42 69 / .15), transparent);
   }
 
   .revealing-quotes .quote-portrait,
