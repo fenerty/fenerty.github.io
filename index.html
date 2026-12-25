@@ -13,12 +13,41 @@
   <meta property="og:url" content="https://apf.fyi/">
   <link rel="canonical" href="https://apf.fyi/">
   <script src="theme.js?v=eef334b85593"></script>
-  <link rel="stylesheet" href="styles.css?v=b93b460ac427">
+  <link rel="stylesheet" href="styles.css?v=ecf4c3b85ad7">
   <script src="form.js?v=d73784167883" defer></script>
-  <script src="scroll.js?v=1f8cf88c2b57" defer></script>
+  <script src="scroll.js?v=d12668c13b75" defer></script>
 </head>
 <body id="top">
   <a class="skip-link" href="#main">Skip to content</a>
+  <svg class="ink-filters" width="0" height="0" aria-hidden="true" focusable="false">
+    <defs>
+      <!-- Keep the original pencil and blue notes, fading only the near-white paper. -->
+      <filter id="day-ink" color-interpolation-filters="sRGB">
+        <feColorMatrix values="1 0 0 0 0
+                               0 1 0 0 0
+                               0 0 1 0 0
+                              -6 -20 -2 27.6 0"/>
+      </filter>
+      <!-- The dark theme supplies an inverted grayscale drawing. Use its
+           brightness as the opacity of white ink, including during a wipe. -->
+      <filter id="night-ink" color-interpolation-filters="sRGB">
+        <feColorMatrix values="0 0 0 0 1
+                               0 0 0 0 1
+                               0 0 0 0 1
+                               1 0 0 0 0"/>
+      </filter>
+    </defs>
+  </svg>
+  <template id="chapter-line">
+    <span class="chapter-line" aria-hidden="true">
+      <svg viewBox="0 4 128 36" focusable="false">
+        <path class="curve-area" d="M54 22C77 22 76 5 91 5S105 22 128 22Z"/>
+        <path class="construction" d="M54 22H128M91 22V5"/>
+        <path class="signal" pathLength="1" d="M0 22H9C13 22 13 18.5 16 18.5S19 22 23 22H28L31 25 35 5 39 30 43 22H54C77 22 76 5 91 5S105 22 128 22"/>
+        <circle cx="91" cy="5" r="2.6"/>
+      </svg>
+    </span>
+  </template>
   <header class="site-tools">
     <nav aria-label="Projects">
       <a href="#poa-se">POA:SE</a>

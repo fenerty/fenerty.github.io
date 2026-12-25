@@ -9,7 +9,9 @@
   const title = story?.querySelector("h2 span");
   if (!hero || !title) return;
 
-  const motion = matchMedia("(prefers-reduced-motion: no-preference)");
+  // Stacked projects scroll independently. Pinning the entire opening here
+  // would leave the previous project's button above the datavibes shortcut.
+  const motion = matchMedia("screen and (width > 49rem) and (height > 32rem) and (prefers-reduced-motion: no-preference)");
   let frame = 0;
   let enabled = false;
 
@@ -54,10 +56,11 @@
   function resize() {
     // Read a tall opening normally until its bottom reaches the viewport.
     // Only then pin it for the transition into the story.
-    const inset = Math.min(0, root.clientHeight - hero.offsetHeight);
-    hero.style.setProperty("--hero-pin", inset + "px");
     enabled = motion.matches;
     root.classList.toggle("scroll-scenes", enabled);
+    if (!enabled) return;
+    const inset = Math.min(0, root.clientHeight - hero.offsetHeight);
+    hero.style.setProperty("--hero-pin", inset + "px");
     // A project jump should stop before the sheet starts covering the opening.
     for (const project of projects) {
       project.style.setProperty("--project-inset", Math.max(0, openingOffset(project) + inset) + "px");
@@ -94,6 +97,8 @@
   if (!spread || !window.IntersectionObserver) return;
 
   const motion = matchMedia("screen and (prefers-reduced-motion: no-preference) and (forced-colors: none)");
+  const compact = matchMedia("(max-width: 49rem), (max-height: 32rem)");
+  const story = spread.closest(".story");
   const writing = new Map();
   let frame = 0;
 
@@ -139,9 +144,16 @@
     if (!motion.matches) return;
     const start = performance.now();
     for (const entry of entries) {
+      if (entry.target === story) {
+        story.classList.toggle("story-entered", entry.isIntersecting);
+        continue;
+      }
       const figure = entry.target;
       if (entry.isIntersecting && !figure.classList.contains("quote-visible")) {
-        startWriting(figure, start);
+        // On a phone a swipe can expose all three quotes at once. Let each
+        // portrait, quotation, and credit arrive together, already readable.
+        if (compact.matches) figure.classList.add("quote-written");
+        else startWriting(figure, start);
         figure.classList.add("quote-visible");
       } else if (!entry.isIntersecting && entry.rootBounds && entry.boundingClientRect.top >= entry.rootBounds.bottom) {
         // A return to the opening prepares the figures to enter again.
@@ -157,13 +169,16 @@
     for (const figure of writing.keys()) stopWriting(figure);
     cancelAnimationFrame(frame);
     frame = 0;
-    spread.classList.toggle("revealing-quotes", motion.matches);
+    story.classList.remove("story-entered");
+    if (motion.matches && compact.matches) observer.observe(story);
+    spread.classList.toggle("revealing-quotes", motion.matches && !compact.matches);
     for (const figure of spread.querySelectorAll("figure")) {
       figure.classList.remove("quote-visible", "quote-written");
       if (motion.matches) observer.observe(figure);
     }
   }
   motion.addEventListener("change", configure);
+  compact.addEventListener("change", configure);
   configure();
 })();
 
@@ -373,6 +388,8 @@
   ];
   if (chapters.some(chapter => !chapter)) return;
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  const touch = matchMedia("(pointer: coarse)");
+  let viewportWidth = root.clientWidth;
   root.classList.add("guided-page");
   let move = 0;
   let updateFrame = 0;
@@ -388,9 +405,16 @@
     const height = root.clientHeight;
     // Let the story sheet finish covering the opening before paging through it.
     if (chapter.id === "story") return window.scrollY + box.top;
-    const inset = chapter.matches(".study-pinned .impact-card")
-      ? Math.max(12, (height - box.height) / 2)
-      : Math.min(32, height * 0.04);
+    let inset = Math.min(32, height * 0.04);
+    if (chapter.matches(".impact, .skills")) {
+      // Leave room for the line drawn above the heading, even in landscape.
+      inset = 32;
+    } else if (chapter.matches(".study-pinned .impact-card")) {
+      inset = Math.max(12, (height - box.height) / 2);
+    } else if (chapter.matches(".impact-card")) {
+      // Stay inside the gap below the previous drawing's caption.
+      inset = 12;
+    }
     return Math.max(0, Math.min(root.scrollHeight - height, window.scrollY + box.top - inset));
   }
 
@@ -401,6 +425,8 @@
     const end = arrival(target);
     const barHeight = matchMedia("(max-width: 48rem)").matches ? guide.offsetHeight : 0;
     const readableHeight = root.clientHeight - barHeight;
+    // No final tap just to reveal empty space below a fully visible form.
+    if (target.id === "page-end" && chapters[index - 1].getBoundingClientRect().bottom <= readableHeight) return null;
     // Keep longer sections readable in overlapping screenfuls.
     const more = index > 1 && end - window.scrollY > readableHeight * 0.96;
     return {
@@ -476,7 +502,15 @@
       complete();
       return;
     }
-    const duration = Math.min(1450, 650 + 400 * Math.abs(distance) / root.clientHeight);
+    const screens = Math.abs(distance) / root.clientHeight;
+    // Give the opening-to-story transition more time than a regular page step.
+    // A manual swipe stays entirely native and immediately cancels this motion.
+    let duration = Math.min(1450, 650 + 400 * screens);
+    if (touch.matches) {
+      duration = step.target.id === "story"
+        ? Math.min(1000, 550 + 370 * screens)
+        : Math.min(860, 380 + 260 * screens);
+    }
     const started = performance.now();
     function tick(now) {
       const t = Math.min(1, (now - started) / duration);
@@ -490,7 +524,12 @@
 
   document.addEventListener("click", navigate);
   window.addEventListener("scroll", queueUpdate, { passive: true });
-  window.addEventListener("resize", stop);
+  window.addEventListener("resize", () => {
+    // Mobile browser bars can change height during a guided scroll.
+    if (touch.matches && root.clientWidth === viewportWidth) queueUpdate();
+    else stop();
+    viewportWidth = root.clientWidth;
+  });
   window.addEventListener("popstate", stop);
   window.addEventListener("pageshow", queueUpdate);
   window.addEventListener("pagehide", stop);
@@ -609,4 +648,85 @@
   window.addEventListener("scroll", schedule, { passive: true });
   window.addEventListener("pageshow", configure);
   configure();
+})();
+
+(() => {
+  const chapter = document.querySelector("#chapter-line");
+  if (!chapter || !window.ResizeObserver || !CSS.supports("selector(:has(*))")) return;
+
+  const entrance = window.IntersectionObserver ? new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      entry.target.classList.replace("waiting", "tracing");
+      entrance.unobserve(entry.target);
+    }
+  }, { rootMargin: "0px 0px -44px" }) : null;
+
+  function reveal(line) {
+    if (!entrance) return;
+    line.classList.add("waiting");
+    entrance.observe(line);
+  }
+
+  // One pulse and distribution mark the start of each chapter. The last
+  // sits in the gap before the contact card, outside its colored surface.
+  for (const section of document.querySelectorAll(".story, .impact, .skills, .contact")) {
+    const line = chapter.content.firstElementChild.cloneNode(true);
+    section.prepend(line);
+    reveal(line);
+  }
+
+  const section = document.querySelector(".skills");
+  const list = section.querySelector(".skill-list");
+  const cells = Array.from(list.children);
+  if (!cells.length) return;
+
+  function svg(tag, attributes) {
+    const element = document.createElementNS("http://www.w3.org/2000/svg", tag);
+    for (const [key, value] of Object.entries(attributes)) element.setAttribute(key, value);
+    return element;
+  }
+
+  const drawing = svg("svg", { class: "skill-rules", "aria-hidden": true });
+  function rule(d) {
+    const line = svg("path", { class: "ink", d, pathLength: 1 });
+    drawing.append(line);
+    reveal(line);
+  }
+
+  function joint(cx, cy) {
+    drawing.append(svg("circle", { class: "joint", cx, cy, r: 3 }));
+  }
+
+  function draw() {
+    const bounds = list.getBoundingClientRect();
+    // Follow the actual grid tracks as columns collapse and text wraps.
+    const rows = new Map();
+    for (const cell of cells) {
+      const box = cell.getBoundingClientRect();
+      const y = Math.round(box.top - bounds.top) + .5;
+      if (!rows.has(y)) rows.set(y, []);
+      rows.get(y).push(Math.round(box.left - bounds.left) + .5);
+    }
+    const levels = Array.from(rows.keys());
+    for (const line of drawing.children) entrance?.unobserve(line);
+    drawing.replaceChildren();
+    drawing.style.top = list.offsetTop + "px";
+    drawing.style.height = bounds.height + "px";
+    for (const y of levels.slice(1)) {
+      rule(`M0 ${y} H${bounds.width}`);
+      if (rows.get(levels[0]).length === 1) joint(bounds.width / 2, y);
+    }
+    // The last category spans columns. Stop each upright at its final junction.
+    for (const x of rows.get(levels[0]).slice(1)) {
+      const stop = levels.find(y => !rows.get(y).includes(x)) ?? bounds.height;
+      rule(`M${x} 0 V${stop}`);
+      for (const y of levels.slice(1)) if (y <= stop) joint(x, y);
+    }
+    if (!drawing.isConnected) section.append(drawing);
+  }
+
+  const resize = new ResizeObserver(draw);
+  resize.observe(section);
+  for (const cell of cells) resize.observe(cell);
 })();

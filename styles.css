@@ -56,20 +56,15 @@ header button.theme-toggle svg {
     --error: #ff9988;
   }
   [data-theme="dark"] img[src="poa-se.svg"] { filter: brightness(0) invert(.95); }
-  /* Sticky positioning isolates the animated drawings. Give both layouts a
-     page-colored backdrop so the white paper screens out, even mid-fade. */
-  [data-theme="dark"] :is(.technical-study, .study-stage) {
-    background-color: var(--paper);
-  }
   [data-theme="dark"] :is(.technical-study, .study-stage) img {
-    filter: grayscale(1) invert(1) contrast(1.04) brightness(var(--pencil-gain, 2.5));
-    mix-blend-mode: screen;
+    filter: grayscale(1) invert(1) contrast(1.04) brightness(var(--pencil-gain, 2.5)) url(#night-ink);
   }
   [data-theme="dark"] img[src="economics-study.webp"] { --pencil-gain: 4; }
   [data-theme="dark"] .quote-portrait {
     border-radius: 50%;
     background: var(--muted);
   }
+  [data-theme="dark"] .quote-portrait img { filter: none; mix-blend-mode: multiply; }
 }
 
 * { box-sizing: border-box; }
@@ -366,7 +361,11 @@ a { color: var(--blue); }
 @media (max-width: 49rem) {
   .site-tools { left: max(1rem, env(safe-area-inset-left)); }
   .site-tools nav { display: flex; gap: inherit; margin-right: auto; }
-  .hero-project { grid-template-columns: minmax(0, 1fr); max-width: 36rem; row-gap: 2rem; }
+  /* Keep the project links and story button anchored to their text as the
+     browser toolbar expands and contracts during a change of direction. */
+  .hero-project { grid-template-columns: minmax(0, 1fr); max-width: 36rem; row-gap: 2rem; margin-top: 1.5rem; }
+  .project-example { margin-block: 1rem; }
+  .hero-actions { margin-top: 1.25rem; }
   .project { grid-row: auto; grid-template-rows: auto; }
   .project h2 { font-size: clamp(1.75rem, 5.75cqi, 2.1rem); }
 }
@@ -440,6 +439,8 @@ a { color: var(--blue); }
     border-radius: 0;
     box-shadow: none;
   }
+  /* Keep Back to top out of the last Continue tap's position. */
+  .guided-page .guide-top:has(+ [hidden]) { margin-inline-end: 2.75rem; }
   .guided-page .site-footer { padding-bottom: calc(3.8rem + env(safe-area-inset-bottom)); }
 }
 @media print {
@@ -488,7 +489,7 @@ a { color: var(--blue); }
   aspect-ratio: 1;
   margin: 0 auto 0.8rem;
 }
-.quote-portrait img { display: block; width: 300%; height: 100%; max-width: none; mix-blend-mode: multiply; }
+.quote-portrait img { display: block; width: 300%; height: 100%; max-width: none; filter: url(#day-ink); }
 .quote-spread figure:nth-child(2) img { transform: translateX(-33.333333%); }
 .quote-spread figure:nth-child(3) img { transform: translateX(-66.666667%); }
 .quote-spread blockquote {
@@ -548,7 +549,8 @@ a { color: var(--blue); }
 }
 
 .technical-study { width: 100%; }
-.technical-study img, .study-stage img { mix-blend-mode: multiply; }
+.ink-filters { position: absolute; pointer-events: none; }
+.technical-study img, .study-stage img { filter: url(#day-ink); }
 
 .technical-study img {
   display: block;
@@ -727,12 +729,19 @@ a { color: var(--blue); }
   font-weight: 650;
 }
 
+main {
+  --skill-space: clamp(1.6rem, 4vw, 2.85rem);
+  --contact-gap: clamp(3.5rem, 7.4vw, 6rem);
+}
+
 .skills {
-  padding-block: clamp(1.6rem, 4vw, 2.85rem);
+  position: relative;
+  padding-block: var(--skill-space);
   border-block: 1px solid var(--line);
 }
 
 .skills h2 {
+  text-align: center;
   margin-block-end: clamp(0.95rem, 2vw, 1.4rem);
   font-size: clamp(1.7rem, 3vw, 2.7rem);
 }
@@ -756,6 +765,116 @@ a { color: var(--blue); }
 }
 .skill-list > li:last-child { padding-inline-end: 0; }
 
+/* Chapter breaks share a pulse and a distribution. The finer rules between
+   entries use just the tapered baseline, leaving the drawings in focus. */
+.chapter-line, .skill-rules { display: none; }
+@media screen and (forced-colors: none) {
+  :root {
+    --rule-color: color-mix(in srgb, var(--blue) 42%, var(--line));
+    --rule-fade: linear-gradient(90deg, transparent, var(--rule-color) 27% 73%, transparent);
+  }
+  :is(.story, .impact, .skills, .contact):has(> .chapter-line) { position: relative; }
+  :is(.story, .impact, .skills):has(> .chapter-line) { border-block-color: transparent; }
+  :is(.impact, .skills) { scroll-margin-block-start: 2rem; }
+  .story:has(> .chapter-line) { padding-top: clamp(4rem, 7vw, 6rem); }
+  .chapter-line {
+    display: flex;
+    position: absolute;
+    inset: 0 0 auto;
+    transform: translateY(-50%);
+    align-items: center;
+    pointer-events: none;
+    color: var(--blue);
+  }
+  .chapter-line::before, .chapter-line::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--line) 27%, var(--rule-color) 87%, currentColor);
+    opacity: .72;
+  }
+  .chapter-line::after { transform: scaleX(-1); }
+  .chapter-line svg {
+    width: clamp(6.2rem, 12vw, 8.6rem);
+    overflow: visible;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.45;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+  }
+  .chapter-line .curve-area { stroke: none; fill: currentColor; opacity: .08; }
+  .chapter-line .construction { stroke-width: .9; stroke-dasharray: 1.2 3; opacity: .48; }
+  .chapter-line .signal { opacity: .76; }
+  .chapter-line circle, .skill-rules .joint {
+    fill: var(--blue);
+    stroke: var(--paper);
+    stroke-width: 1.35;
+  }
+  .story .chapter-line { top: clamp(1.75rem, 4vh, 2.5rem); }
+  .contact .chapter-line { top: calc((var(--contact-gap) + var(--skill-space)) / -2); }
+
+  .impact-card, body .site-footer { position: relative; border-top-color: transparent; }
+  .impact-card + .impact-card::before, .site-footer::before {
+    content: "";
+    position: absolute;
+    inset: -1px 0 auto;
+    height: 1px;
+    background: var(--rule-fade);
+    opacity: .62;
+    pointer-events: none;
+  }
+  .impact-card + .impact-card::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: -.5px;
+    transform: translate(-50%, -50%);
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: var(--blue);
+    box-shadow: 0 0 0 3px var(--paper);
+    opacity: .8;
+    pointer-events: none;
+  }
+  .site-footer::before { margin-inline: auto; max-width: 16rem; }
+  .skills:has(.skill-rules) .skill-list > li { border-color: transparent; }
+  .skill-rules {
+    display: block;
+    position: absolute;
+    left: 0;
+    width: 100%;
+    pointer-events: none;
+    mask-image: linear-gradient(90deg, transparent, black 12% 88%, transparent),
+                linear-gradient(transparent, black 3.6rem, black calc(100% - 3.6rem), transparent);
+    mask-composite: intersect;
+  }
+  .skill-rules .ink { fill: none; stroke: var(--rule-color); opacity: .67; }
+  @media (max-width: 48rem) {
+    .guided-page .page-guide {
+      border-image: linear-gradient(90deg, transparent, var(--line) 18% 82%, transparent) 1;
+    }
+    .guided-page .site-footer::before { display: none; }
+  }
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  .chapter-line.waiting, .skill-rules .ink.waiting { opacity: 0; }
+  .chapter-line.tracing .signal, .skill-rules .ink.tracing {
+    animation: trace-rule .94s cubic-bezier(.32,.12,.18,1);
+  }
+  .chapter-line.tracing :is(.curve-area, .construction, circle) {
+    animation: chart-detail .42s .4s backwards;
+  }
+  .chapter-line.tracing::before, .chapter-line.tracing::after {
+    animation: chart-detail .7s ease-out;
+  }
+  @keyframes trace-rule {
+    from { stroke-dasharray: 1; stroke-dashoffset: 1; }
+    to { stroke-dasharray: 1; stroke-dashoffset: 0; }
+  }
+  @keyframes chart-detail { from { opacity: 0; } }
+}
 @media (min-width: 65.01rem) {
   .skill-list > li:nth-child(n + 4) {
     padding-top: 1.25rem;
@@ -795,7 +914,7 @@ a { color: var(--blue); }
   grid-template-columns: minmax(0, 0.82fr) minmax(0, 1fr);
   align-items: center;
   gap: clamp(1.6rem, 6vw, 5rem);
-  margin-block: clamp(3.5rem, 7.4vw, 6rem) clamp(2.35rem, 6.2vw, 4.55rem);
+  margin-block: var(--contact-gap) clamp(2.35rem, 6.2vw, 4.55rem);
   padding: clamp(1.3rem, 4vw, 3rem) clamp(1.3rem, 5.15vw, 3.7rem);
   border: 1px solid var(--line);
   border-radius: clamp(0.9rem, 2vw, 1.45rem);
@@ -1027,6 +1146,37 @@ fieldset:disabled input, fieldset:disabled textarea, .form-actions button:disabl
   .hero-project { margin-top: 0.8rem; }
 }
 
+/* Use the reader’s text size to decide when the shortcuts need a second row. */
+@media screen and (max-width: 49rem) {
+  main { container: phone / inline-size; }
+  .site-tools { container: shortcuts / inline-size; flex-wrap: wrap; justify-content: center; row-gap: 0; }
+  .wrap { overflow-wrap: anywhere; }
+}
+@container shortcuts (width < 18rem) {
+  .site-tools nav { flex-basis: 100%; justify-content: center; }
+}
+/* A rotated phone can fit both projects until the reader enlarges the text. */
+@media screen and (min-width: 49.01rem) and (max-width: 63rem) and (max-height: 32rem) {
+  main { container: landscape / inline-size; }
+}
+@container landscape (width < 49rem) {
+  .hero-copy { padding-top: 3.9rem; }
+  .hero-project { grid-template-columns: minmax(0, 1fr); max-width: 36rem; row-gap: 2rem; }
+  .project { grid-row: auto; grid-template-rows: auto; }
+  .contact { grid-template-columns: minmax(0, 1fr); }
+}
+@container phone (width < 20rem) {
+  /* The masked name can extend past the viewport while its initials separate. */
+  .hero.is-introducing { overflow-x: clip; }
+  .hero-copy { padding-top: 6.25rem; }
+  .wrap { width: 90%; }
+  .project-mark { font-size: min(1.65rem, 12.5vw); }
+  .project h2 em, .project-intro em { white-space: normal; }
+  .contact { padding-inline: 5vw; }
+  .profile-card { display: grid; grid-template-columns: auto 1fr; }
+  .profile-details { grid-area: 2 / 1 / 3 / -1; }
+}
+
 @media screen and (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth; }
 
@@ -1086,7 +1236,7 @@ fieldset:disabled input, fieldset:disabled textarea, .form-actions button:disabl
     content: "";
   }
 
-  .scroll-scenes .story { border: 0; padding-top: clamp(2.75rem, 8vh, 5.5rem); }
+  .scroll-scenes .story { border: 0; padding-top: clamp(4rem, 8vh, 5.5rem); }
   .scroll-scenes .story h2 span {
     display: inline-block;
     transform: translateY(calc(0.65rem * (1 - var(--story-align, 0))))
@@ -1122,10 +1272,14 @@ fieldset:disabled input, fieldset:disabled textarea, .form-actions button:disabl
   .quote-typing + p { opacity: 0; }
 }
 
-@media screen and (max-width: 38rem) and (prefers-reduced-motion: no-preference) {
-  .scroll-scenes .story-sheet::before {
-    inset-inline: calc(0.8rem * (1 - var(--spread, 0)));
+/* In the scrolling layout the projects keep their natural position. A pen
+   stroke opens the story, then each quote settles into place as one unit. */
+@media screen and (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  .story-entered h2,
+  .quote-spread:not(.revealing-quotes) .quote-visible {
+    animation: settle-story .58s ease-out;
   }
+  @keyframes settle-story { from { opacity: .62; } }
 }
 
 .study-stage { display: none; }
@@ -1134,17 +1288,15 @@ fieldset:disabled input, fieldset:disabled textarea, .form-actions button:disabl
   .impact-grid:is(.study-pinned, .study-inline) > .impact-card { animation: none; }
 
   /* The soft edge passes over the existing pencil work as the drawing enters. */
-  .study-inline .technical-study img,
-  .study-stage img {
+  .study-inline .technical-study img {
     -webkit-mask-image: linear-gradient(to right, #000 var(--ink-edge, 100%), transparent calc(var(--ink-edge, 100%) + 13%));
     mask-image: linear-gradient(to right, #000 var(--ink-edge, 100%), transparent calc(var(--ink-edge, 100%) + 13%));
+    transform: translateY(var(--study-lift, 0px));
   }
 
-  .study-inline .technical-study img { transform: translateY(var(--study-lift, 0px)); }
-
-  /* White strokes add together on a dark page. Clear the previous labels
-     along the same soft edge that reveals the next drawing. */
-  [data-theme="dark"] .study-stage img {
+  /* Both inks are transparent. Clear the previous labels along the same
+     soft edge that reveals the next drawing. */
+  .study-stage img {
     --wipe: linear-gradient(to right,
       transparent var(--erase-edge, -13%), #000 calc(var(--erase-edge, -13%) + 13%),
       #000 var(--ink-edge, 100%), transparent calc(var(--ink-edge, 100%) + 13%));
