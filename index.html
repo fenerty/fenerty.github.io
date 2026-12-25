@@ -13,19 +13,24 @@
   <meta property="og:url" content="https://apf.fyi/">
   <link rel="canonical" href="https://apf.fyi/">
   <script src="theme.js?v=eef334b85593"></script>
-  <link rel="stylesheet" href="styles.css?v=0559d71ef19e">
+  <link rel="stylesheet" href="styles.css?v=b93b460ac427">
   <script src="form.js?v=d73784167883" defer></script>
-  <script src="scroll.js?v=9bf05e097721" defer></script>
+  <script src="scroll.js?v=1f8cf88c2b57" defer></script>
 </head>
 <body id="top">
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="site-tools">
+    <nav aria-label="Projects">
+      <a href="#poa-se">POA:SE</a>
+      <a href="#datavibes">datavibes</a>
+    </nav>
+    <a href="#story">About</a>
     <a href="#request" aria-label="Contact Austin" title="Send a message or connect on LinkedIn">Contact</a>
     <button type="button" class="theme-toggle" aria-label="Toggle dark mode" aria-pressed="false"></button>
   </header>
 
   <main id="main" tabindex="-1">
-    <div class="opening-scene" id="poa-se">
+    <div class="opening-scene">
       <section class="hero" aria-labelledby="name">
         <div class="identity-mark" aria-hidden="true"><span data-glyph="A">A</span><span data-glyph="P">P</span><span data-glyph="F">F</span><span data-glyph="dot">.</span><span data-glyph="fyi">fyi</span></div>
         <div class="wrap hero-copy">
@@ -36,36 +41,62 @@
             <p class="tagline">healthcare data engineering &amp; leadership</p>
           </div>
           <p class="intro">I lead engineers who build reliable pipelines for medical and pharmacy claims, enrollment, provider attribution, demographics, and clinical data. I started in healthcare as an actuarial analyst modeling the cost of care. That’s why I ask my team to understand how people will use the data and check that each field means the same thing across sources.</p>
-          <section class="hero-project" aria-labelledby="featured-title">
-            <div class="project-mark"><img src="poa-se.svg" width="74" height="25" alt=""></div>
-            <h2 id="featured-title">Present on Admission: <em>Standard Error</em></h2>
-            <p class="project-intro">A small standard error in your analysis won’t reveal a hidden flaw in the data that was present on admission.</p>
-            <div class="project-details">
-              <div class="project-workspace">
-                <h3>What’s inside?</h3>
-                <h4><a href="https://apf.fyi/poa-se/site/catalog.html"><img src="datavibes.svg" width="24" height="24" alt="">datavibes<span aria-hidden="true">↗</span></a></h4>
-                <p>I built a healthcare data warehouse with its own SQL workspace. Databricks inspired the design, and vibe coding inspired the name. Try editing the SQL behind a dashboard number. DuckDB runs it on Parquet files in your browser. Trace the table lineage or open the query plan to see which step took the longest.</p>
+          <section class="hero-project" aria-label="Selected projects">
+            <article class="project" id="poa-se" aria-labelledby="poa-title">
+              <div class="project-mark"><img src="poa-se.svg" width="74" height="25" alt=""></div>
+              <h2 id="poa-title">Present on Admission: <em>Standard Error</em></h2>
+              <p class="project-intro">A small <em>standard error</em> in your analysis won’t reveal a hidden flaw in the data that was <em>present on admission</em>. I built a lakehouse to investigate everything from errors in hospital cost reports to the assumptions behind Medicare savings estimates. Think of it as a second opinion on U.S. healthcare data.</p>
+              <div class="project-example">
+                <h3><a href="https://apf.fyi/poa-se/">Which hospital ranked first?<span aria-hidden="true">↗</span></a></h3>
+                <svg viewBox="0 0 178 98" role="img" aria-label="Net patient revenue rank. As filed, Bangor is first and Portland second. Counting the subtotal once puts Portland first and Bangor second.">
+                  <text x="3" y="16">As filed</text>
+                  <text x="175" y="16" text-anchor="end">Count once</text>
+                  <path d="M3 26H175" class="rule"/>
+                  <g class="alternate">
+                    <text x="3" y="86">Portland</text><text x="175" y="52" text-anchor="end">1st</text>
+                    <path d="M69 81 142 47"/><circle cx="69" cy="81" r="3"/><circle cx="142" cy="47" r="3"/>
+                  </g>
+                  <g class="highlight">
+                    <text x="3" y="52">Bangor</text><text x="175" y="86" text-anchor="end">2nd</text>
+                    <path d="M69 47 142 81" class="halo"/>
+                    <path d="M69 47 142 81"/><circle cx="69" cy="47" r="3"/><circle cx="142" cy="81" r="3"/>
+                  </g>
+                </svg>
+                <p>I found a <strong>$1.18 billion</strong> subtotal on two lines of a Bangor hospital’s cost report. Counting it once brought net patient revenue within <strong>$1</strong> of Maine’s figure.</p>
               </div>
-              <div class="project-findings">
-                <h3>What did I find?</h3>
-                <div class="investigations">
-                  <div class="investigation">
-                    <h4><a href="https://apf.fyi/poa-se/site/paired.html?demo=maine">Maine’s hospital rankings<span aria-hidden="true">↗</span></a></h4>
-                    <p>I found a <strong>$1.18 billion</strong> subtotal on two lines of a hospital’s cost report. Counting it once in my analysis moved the hospital from first to second and brought its net patient revenue within <strong>$1</strong> of Maine’s figure.</p>
-                  </div>
-                  <div class="investigation">
-                    <h4><a href="https://apf.fyi/poa-se/site/paired.html?demo=medicare">Medicare savings estimates<span aria-hidden="true">↗</span></a></h4>
-                    <p>I reproduced a study’s <strong>$70.5 million</strong> estimate of potential Medicare savings on joint replacements. When I gave each stay equal weight instead of each hospital, the estimate fell to <strong>$57.2 million</strong>.</p>
-                  </div>
-                </div>
+              <div class="project-links">
+                  <a href="https://apf.fyi/poa-se/">Explore POA:SE<span aria-hidden="true">↗</span></a>
               </div>
-            </div>
+            </article>
+            <article class="project" id="datavibes" aria-labelledby="dv-name dv-title">
+              <div class="project-mark" id="dv-name"><img src="datavibes.svg" width="28" height="28" alt="">datavibes</div>
+              <h2 id="dv-title">A personal lakehouse <em>in your browser</em></h2>
+              <p class="project-intro">I built this open-source workspace to run locally, even offline. If you own a small shop, your coding agent can use the CLI to combine years of sales records, flag duplicate orders, and build an interactive dashboard. When revenue dips, you can see whether customers placed fewer orders or spent less per order.</p>
+              <div class="project-example">
+                <h3><a href="https://apf.fyi/datavibes/app/">Was it a 100-mile week?<span aria-hidden="true">↗</span></a></h3>
+                <svg viewBox="0 0 178 98" role="img" aria-label="Six entries total 104 miles. Counting the repeated ride once leaves five rides totaling 91 miles.">
+                  <text x="3" y="16">Ride logs</text>
+                  <text x="175" y="16" text-anchor="end">Miles</text>
+                  <path d="M3 26H175" class="rule"/>
+                  <g class="alternate">
+                    <text x="3" y="52">6 entries</text><rect x="70" y="41" width="72" height="12" rx="2"/>
+                    <text x="175" y="52" text-anchor="end">104</text>
+                  </g>
+                  <g class="highlight">
+                    <text x="3" y="86">5 rides</text><rect x="70" y="75" width="63" height="12" rx="2"/>
+                    <text x="175" y="86" text-anchor="end">91</text>
+                  </g>
+                </svg>
+                <p>The two ride logs add up to <strong>104 miles</strong>. Open the sample and you’ll find Thursday’s 13-mile ride in both files. Count it once and you get <strong>91 miles</strong>.</p>
+              </div>
+              <div class="project-links">
+                  <a href="https://apf.fyi/datavibes/">Explore datavibes<span aria-hidden="true">↗</span></a>
+                  <a href="https://apf.fyi/datavibes/guide/">Visual guide<span aria-hidden="true">↗</span></a>
+                  <a href="https://github.com/fenerty/datavibes">GitHub<span aria-hidden="true">↗</span></a>
+              </div>
+            </article>
           </section>
           <div class="hero-actions">
-            <a class="hero-cta" href="https://apf.fyi/poa-se/" aria-label="Explore the project · Present on Admission: Standard Error">
-              Explore the project
-              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 16 16 4M5 4h11v11"/></svg>
-            </a>
             <a class="hero-scroll" href="#story">
               Get to know me
               <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2v16m-7-7 7 7 7-7"/></svg>
@@ -212,7 +243,7 @@
     <section class="wrap contact" id="request" aria-labelledby="request-title">
       <div class="contact-copy">
         <h2 id="request-title">Get in touch</h2>
-        <p>If you’re building a healthcare data team, working through a tricky data problem, or curious about the project, I’d love to hear from you.</p>
+        <p>If you’re building a healthcare data team, working through a tricky data problem, or curious about either project, I’d love to hear from you.</p>
         <a class="profile-card" href="https://www.linkedin.com/in/austin-f-46794b208/">
           <img class="profile-avatar" src="portrait.webp" width="64" height="64" alt="" loading="lazy">
           <span class="profile-details"><strong>Austin P. Fenerty</strong><span>Connect on LinkedIn</span></span>

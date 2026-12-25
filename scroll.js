@@ -3,6 +3,7 @@
   const root = document.documentElement;
   const opening = document.querySelector(".opening-scene");
   const hero = opening?.querySelector(".hero");
+  const projects = opening?.querySelectorAll(".project");
   const sheet = document.querySelector(".story-sheet");
   const story = document.getElementById("story");
   const title = story?.querySelector("h2 span");
@@ -43,31 +44,36 @@
     if (motion.matches && !frame) frame = requestAnimationFrame(draw);
   }
 
+  function openingOffset(element) {
+    // The entrance animation temporarily changes which element is the offset parent.
+    let top = 0;
+    for (let node = element; node && node !== hero; node = node.offsetParent) top += node.offsetTop;
+    return top;
+  }
+
   function resize() {
     // Read a tall opening normally until its bottom reaches the viewport.
     // Only then pin it for the transition into the story.
     const inset = Math.min(0, root.clientHeight - hero.offsetHeight);
     hero.style.setProperty("--hero-pin", inset + "px");
-    hero.classList.toggle("is-tall", inset < 0);
     enabled = motion.matches;
     root.classList.toggle("scroll-scenes", enabled);
+    // A project jump should stop before the sheet starts covering the opening.
+    for (const project of projects) {
+      project.style.setProperty("--project-inset", Math.max(0, openingOffset(project) + inset) + "px");
+    }
     requestDraw();
   }
 
-  // Keep keyboard focus clear of the story sheet and the sticky opening buttons.
+  // Returning from the story should reveal the focused project, even on a tall opening.
   hero.addEventListener("focusin", event => {
-    if (!event.target.matches(":focus-visible")) return;
-    const sheetTop = sheet.getBoundingClientRect().top;
-    if (enabled && (sheetTop < root.clientHeight * 0.85 || event.target.getBoundingClientRect().bottom > sheetTop)) {
-      window.scrollTo({ top: 0, behavior: "instant" });
-    }
-    if (!event.target.closest(".project-details")) return;
+    if (!enabled || !event.target.matches(":focus-visible")) return;
     const link = event.target.getBoundingClientRect();
-    const buttons = hero.querySelector(".hero-actions").getBoundingClientRect();
-    if (link.bottom + 16 > buttons.top) {
-      const end = hero.offsetHeight - root.clientHeight;
-      const top = Math.min(end, window.scrollY + link.top - root.clientHeight / 3);
-      window.scrollTo({ top: Math.max(0, top), behavior: "instant" });
+    const height = root.clientHeight;
+    if (link.top < 8 || link.bottom > height - 8 || sheet.getBoundingClientRect().top < height) {
+      const centered = openingOffset(event.target) - (height - link.height) / 2;
+      const top = Math.max(0, Math.min(hero.offsetHeight - height, centered));
+      window.scrollTo({ top, behavior: "instant" });
     }
   });
 
